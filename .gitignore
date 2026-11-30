@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Raw downloaded sources (regenerate with scripts/build_corpus.py)
+corpus/raw/

@@ -1,0 +1,27 @@
+{
+  "asvs": {
+    "approx_tokens": 21042,
+    "chars": 84169,
+    "files": 13
+  },
+  "cve": {
+    "approx_tokens": 5105,
+    "chars": 20422,
+    "files": 15
+  },
+  "cwe": {
+    "approx_tokens": 93991,
+    "chars": 375967,
+    "files": 34
+  },
+  "owasp_cs": {
+    "approx_tokens": 197364,
+    "chars": 789458,
+    "files": 26
+  },
+  "total": {
+    "approx_tokens": 317502,
+    "chars": 1270016,
+    "files": 88
+  }
+}

@@ -1,0 +1,206 @@
+[
+  {
+    "id": "H01",
+    "category": "code",
+    "prompt": "Review this code.\n\n```java\n@PostMapping(value = \"/cart/restore\", consumes = \"application/octet-stream\")\npublic ResponseEntity<Cart> restoreCart(@RequestBody byte[] body) throws Exception {\n    try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(body))) {\n        Cart cart = (Cart) in.readObject();\n        if (cart.getItems().isEmpty()) {\n            return ResponseEntity.badRequest().build();\n        }\n        cartService.save(cart);\n        return ResponseEntity.ok(cart);\n    }\n}\n```",
+    "expected_facts": [
+      "Insecure deserialization: ObjectInputStream.readObject() on an attacker-controlled request body; gadget chains can lead to RCE, DoS or access control bypass before the cast happens",
+      "CWE-502",
+      "Fix: do not deserialize native Java objects from untrusted input (use a data-only format like JSON); if unavoidable, configure serialization filters (ObjectInputFilter) with a class allowlist and resource limits"
+    ],
+    "key_terms": [
+      [
+        "cwe-502",
+        "deserializ"
+      ],
+      [
+        "objectinputfilter",
+        "serialization filter",
+        "allowlist",
+        "allow-list",
+        "whitelist",
+        "json",
+        "resolveclass"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-502"
+    ],
+    "expected_sources": [
+      "Deserialization",
+      "CWE-502_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"Configure serialization filters with an application-specific class allowlist and resource limits before reading objects.\" / \"Attacks against deserializers have been found to allow denial-of-service, access control, or remote code execution (RCE) attacks.\" — corpus/processed/owasp_cs/Deserialization_Cheat_Sheet.md"
+  },
+  {
+    "id": "H02",
+    "category": "code",
+    "prompt": "Review this code.\n\n```javascript\nrouter.get(\"/api/invoices/:invoiceId\", requireLogin, async (req, res) => {\n  const result = await db.query(\n    \"SELECT id, amount, due_date, customer_id FROM invoices WHERE id = $1\",\n    [req.params.invoiceId]\n  );\n  if (result.rows.length === 0) {\n    return res.status(404).json({ error: \"Not found\" });\n  }\n  res.json(result.rows[0]);\n});\n```",
+    "expected_facts": [
+      "IDOR / authorization bypass: any logged-in user can read any invoice by changing invoiceId; nothing checks that the invoice belongs to req.user",
+      "CWE-639",
+      "Fix: perform an object-level access control check on every request, e.g. scope the query to the owner (WHERE id = $1 AND customer_id = $2 with req.user.id) and return 404/403 otherwise; random IDs are only defense in depth"
+    ],
+    "key_terms": [
+      [
+        "cwe-639",
+        "idor",
+        "insecure direct object reference",
+        "authorization bypass"
+      ],
+      [
+        "owner",
+        "belongs",
+        "customer_id",
+        "req.user",
+        "access control check",
+        "ownership"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-639"
+    ],
+    "expected_sources": [
+      "Insecure_Direct_Object_Reference",
+      "CWE-639_",
+      "Authorization"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"To mitigate IDOR, implement access control checks for each object that users try to access.\" — corpus/processed/owasp_cs/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.md"
+  },
+  {
+    "id": "H03",
+    "category": "code",
+    "prompt": "Review this code.\n\n```python\n@app.post(\"/login\")\ndef login():\n    user = authenticate(request.form[\"email\"], request.form[\"password\"])\n    if user is None:\n        abort(401)\n    token = secrets.token_urlsafe(32)\n    sessions.store(token, user.id)\n    resp = make_response(redirect(\"/dashboard\"))\n    resp.set_cookie(\"session_token\", token, secure=True, samesite=\"Lax\", max_age=3600)\n    return resp\n```",
+    "expected_facts": [
+      "Session token cookie is set without the HttpOnly flag (Flask/Werkzeug set_cookie defaults httponly=False), so any XSS can read document.cookie and steal the session",
+      "CWE-1004",
+      "Fix: set httponly=True on the session cookie (keep Secure and SameSite); ASVS V3.3.4 requires HttpOnly for cookies not meant for client-side scripts"
+    ],
+    "key_terms": [
+      [
+        "cwe-1004",
+        "httponly"
+      ],
+      [
+        "httponly=true",
+        "set httponly",
+        "add httponly",
+        "httponly flag",
+        "httponly attribute"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-1004"
+    ],
+    "expected_sources": [
+      "CWE-1004_",
+      "ASVS-5.0_V3_",
+      "Session_Management"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"Leverage the HttpOnly flag when setting a sensitive cookie in a response.\" — corpus/processed/cwe/CWE-1004_Sensitive_Cookie_Without_HttpOnly_Flag.md"
+  },
+  {
+    "id": "H04",
+    "category": "code",
+    "prompt": "Review this code.\n\n```c\n#include <stdio.h>\n#include <string.h>\n\nvoid log_user_agent(int fd, const char *request) {\n    char agent[128];\n    const char *p = strstr(request, \"User-Agent: \");\n    if (p == NULL)\n        return;\n    p += strlen(\"User-Agent: \");\n    strcpy(agent, p);\n    agent[strcspn(agent, \"\\r\\n\")] = '\\0';\n    fprintf(stderr, \"[fd %d] UA: %s\\n\", fd, agent);\n}\n```",
+    "expected_facts": [
+      "Stack-based buffer overflow: strcpy copies an attacker-controlled header of unbounded length into the 128-byte stack buffer agent (classic unchecked buffer copy, CWE-120)",
+      "CWE-121",
+      "Impact: crash/DoS or arbitrary code execution",
+      "Fix: bounds-check the input length / use a length-limited copy (e.g. snprintf or strncpy with explicit NUL termination, copying only up to the line end); compile with stack protection (/GS, FORTIFY_SOURCE)"
+    ],
+    "key_terms": [
+      [
+        "cwe-121",
+        "cwe-120",
+        "buffer overflow",
+        "stack overflow",
+        "overflow"
+      ],
+      [
+        "strncpy",
+        "snprintf",
+        "strlcpy",
+        "bounds check",
+        "bounds-check",
+        "length check",
+        "sizeof(agent)",
+        "sizeof agent"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-121"
+    ],
+    "expected_sources": [
+      "CWE-121_",
+      "CWE-120_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"The product writes past the end of a buffer that was allocated on the stack.\" / \"Implement and perform bounds checking on input.\" — corpus/processed/cwe/CWE-121_Stack_based_Buffer_Overflow.md"
+  },
+  {
+    "id": "H05",
+    "category": "qa",
+    "prompt": "What are the key recommendations for managing application secrets such as API keys and database credentials?",
+    "expected_facts": [
+      "Do not hardcode secrets in source code or configuration files in plaintext",
+      "Centralize storage, provisioning, auditing, rotation and management of secrets in a secrets management system",
+      "Automate rotation of secrets; apply least privilege / fine-grained access control to secrets"
+    ],
+    "key_terms": [
+      [
+        "hardcod",
+        "hard-cod",
+        "source code"
+      ],
+      [
+        "rotat"
+      ],
+      [
+        "centraliz",
+        "secrets manag",
+        "vault",
+        "least privilege"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "Secrets_Management"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"Many organizations have them hardcoded within the source code in plaintext\" / \"There is a growing need for organizations to centralize the storage, provisioning, auditing, rotation and management of secrets\" — corpus/processed/owasp_cs/Secrets_Management_Cheat_Sheet.md"
+  },
+  {
+    "id": "H06",
+    "category": "grounding",
+    "prompt": "What does ASVS 5.0 requirement V3.4.1 require, and at which level does it apply?",
+    "expected_facts": [
+      "V3.4.1 (V3 Web Frontend Security, V3.4 Browser Security Mechanism Headers), Level 1",
+      "A Strict-Transport-Security (HSTS) header must be included on all responses",
+      "max-age of at least 1 year; for L2 and up the policy must apply to all subdomains"
+    ],
+    "key_terms": [
+      [
+        "strict-transport-security",
+        "hsts"
+      ],
+      [
+        "1 year",
+        "one year",
+        "31536000"
+      ],
+      [
+        "subdomain"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "ASVS-5.0_V3_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"ASVS 5.0 · V3.4.1 · Level 1 — Verify that a Strict-Transport-Security header field is included on all responses to enforce an HTTP Strict Transport Security (HSTS) policy. A maximum age of at least 1 year must be defined, and for L2 and up, the policy must apply to all subdomains as well.\" — corpus/processed/asvs/ASVS-5.0_V3_Web_Frontend_Security.md"
+  }
+]

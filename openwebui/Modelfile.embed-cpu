@@ -1,0 +1,4 @@
+# CPU-only alias of the embedding model (no extra disk: shares the weights).
+# ollama create nomic-embed-text-cpu -f openwebui/Modelfile.embed-cpu
+FROM nomic-embed-text
+PARAMETER num_gpu 0

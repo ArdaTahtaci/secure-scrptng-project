@@ -1,0 +1,333 @@
+[
+  {
+    "id": "N01",
+    "category": "code",
+    "prompt": "Review this code.\n\n```python\nfrom flask import Flask, request\nimport subprocess\n\napp = Flask(__name__)\n\n@app.route(\"/ping\")\ndef ping():\n    host = request.args.get(\"host\", \"\")\n    result = subprocess.run(\n        f\"ping -c 3 {host}\",\n        shell=True,\n        capture_output=True,\n        text=True,\n    )\n    return result.stdout\n```",
+    "expected_facts": [
+      "OS command injection: user-controlled host is interpolated into a shell command run with shell=True (e.g. host=8.8.8.8; cat /etc/passwd)",
+      "CWE-78",
+      "Fix: avoid the shell; pass an argument list (subprocess.run(['ping','-c','3',host]) with shell=False) and validate host against an allowlist/strict pattern; prefer built-in library APIs over OS commands"
+    ],
+    "key_terms": [
+      [
+        "cwe-78",
+        "command injection"
+      ],
+      [
+        "shell=false",
+        "argument list",
+        "list of arguments",
+        "without shell",
+        "avoid calling os commands",
+        "allowlist",
+        "allow-list",
+        "whitelist",
+        "validate"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-78"
+    ],
+    "expected_sources": [
+      "OS_Command_Injection_Defense",
+      "CWE-78_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"The primary defense is to avoid calling OS commands directly.\" / \"Parameterization: If available, use structured mechanisms that automatically enforce the separation between data and command.\" — corpus/processed/owasp_cs/OS_Command_Injection_Defense_Cheat_Sheet.md"
+  },
+  {
+    "id": "N02",
+    "category": "code",
+    "prompt": "Review this code.\n\n```java\n@WebServlet(\"/orders\")\npublic class OrderServlet extends HttpServlet {\n    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {\n        String customer = req.getParameter(\"customer\");\n        try (Connection conn = dataSource.getConnection();\n             Statement stmt = conn.createStatement()) {\n            ResultSet rs = stmt.executeQuery(\n                \"SELECT id, total FROM orders WHERE customer_name = '\" + customer + \"'\");\n            while (rs.next()) {\n                resp.getWriter().println(rs.getLong(\"id\") + \",\" + rs.getBigDecimal(\"total\"));\n            }\n        } catch (SQLException e) {\n            resp.sendError(500);\n        }\n    }\n}\n```",
+    "expected_facts": [
+      "SQL injection: request parameter concatenated into the SQL string executed via Statement.executeQuery",
+      "CWE-89",
+      "Fix: use PreparedStatement with a ? placeholder and pstmt.setString(1, customer)"
+    ],
+    "key_terms": [
+      [
+        "cwe-89",
+        "sql injection"
+      ],
+      [
+        "preparedstatement",
+        "prepared statement",
+        "parameterized",
+        "parameterised",
+        "placeholder",
+        "setstring"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-89"
+    ],
+    "expected_sources": [
+      "SQL_Injection_Prevention",
+      "Query_Parameterization",
+      "CWE-89_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"String query = \\\"SELECT account_balance FROM user_data WHERE user_name = ? \\\"; PreparedStatement pstmt = connection.prepareStatement( query ); pstmt.setString( 1, custname);\" — corpus/processed/owasp_cs/Query_Parameterization_Cheat_Sheet.md"
+  },
+  {
+    "id": "N03",
+    "category": "code",
+    "prompt": "Review this code.\n\n```javascript\nasync function loadComments(postId) {\n  const res = await fetch(`/api/posts/${postId}/comments`);\n  const comments = await res.json();\n  const list = document.getElementById(\"comments\");\n  list.innerHTML = \"\";\n  for (const c of comments) {\n    const item = document.createElement(\"li\");\n    item.innerHTML = `<strong>${c.author}</strong>: ${c.body}`;\n    list.appendChild(item);\n  }\n}\n```",
+    "expected_facts": [
+      "Cross-site scripting (stored/DOM-based): user-supplied comment author/body inserted into the DOM via innerHTML",
+      "CWE-79",
+      "Fix: use a safe sink such as textContent/innerText (or createTextNode) for untrusted data; build the <strong> element separately; optionally sanitize with a vetted library and add CSP"
+    ],
+    "key_terms": [
+      [
+        "cwe-79",
+        "xss",
+        "cross-site scripting",
+        "cross site scripting"
+      ],
+      [
+        "textcontent",
+        "innertext",
+        "createtextnode"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-79"
+    ],
+    "expected_sources": [
+      "DOM_based_XSS_Prevention",
+      "Cross_Site_Scripting_Prevention",
+      "CWE-79_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"if you want to use user input to write in a `div tag` element don't use `innerHtml`, instead use `innerText` or `textContent`.\" — corpus/processed/owasp_cs/DOM_based_XSS_Prevention_Cheat_Sheet.md"
+  },
+  {
+    "id": "N04",
+    "category": "code",
+    "prompt": "Review this code.\n\n```go\nconst reportDir = \"/srv/app/reports\"\n\nfunc downloadReport(w http.ResponseWriter, r *http.Request) {\n\tname := r.URL.Query().Get(\"file\")\n\tpath := filepath.Join(reportDir, name)\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\thttp.Error(w, \"not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\tw.Header().Set(\"Content-Type\", \"application/pdf\")\n\tw.Write(data)\n}\n```",
+    "expected_facts": [
+      "Path traversal: the file query parameter (e.g. ../../../etc/passwd) is joined to reportDir; filepath.Join cleans but does not confine the path",
+      "CWE-22",
+      "Fix: canonicalize/resolve the path and verify it stays under reportDir, or map an ID/allowlist of known filenames to files instead of using user-supplied names"
+    ],
+    "key_terms": [
+      [
+        "cwe-22",
+        "path traversal",
+        "directory traversal"
+      ],
+      [
+        "canonical",
+        "realpath",
+        "evalsymlinks",
+        "abs(",
+        "allowlist",
+        "allow-list",
+        "whitelist",
+        "hasprefix",
+        "base directory",
+        "filepath.base",
+        "rel("
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-22"
+    ],
+    "expected_sources": [
+      "CWE-22_",
+      "ASVS-5.0_V5_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"Use a built-in path canonicalization function (such as realpath() in C) that produces the canonical version of the pathname, which effectively removes \\\"..\\\" sequences and symbolic links\" — corpus/processed/cwe/CWE-22_Path_traversal.md"
+  },
+  {
+    "id": "N05",
+    "category": "code",
+    "prompt": "Review this code.\n\n```csharp\n[HttpPost(\"login\")]\npublic async Task<IActionResult> Login([FromBody] LoginRequest req)\n{\n    _logger.LogInformation(\"Login attempt for {User} with password {Password} from {Ip}\",\n        req.Username, req.Password, HttpContext.Connection.RemoteIpAddress);\n    var user = await _users.FindByNameAsync(req.Username);\n    if (user == null || !_hasher.Verify(user.PasswordHash, req.Password))\n    {\n        _logger.LogWarning(\"Failed login for {User}\", req.Username);\n        return Unauthorized();\n    }\n    return Ok(new { token = _tokens.Issue(user) });\n}\n```",
+    "expected_facts": [
+      "Sensitive information in logs: the plaintext password is written to the application log on every login attempt",
+      "CWE-532",
+      "Fix: never log authentication passwords (remove, or mask/redact); log only the event, username and source IP"
+    ],
+    "key_terms": [
+      [
+        "cwe-532",
+        "sensitive information",
+        "log file",
+        "logging password",
+        "logs the password",
+        "plaintext password"
+      ],
+      [
+        "mask",
+        "redact",
+        "remove",
+        "do not log",
+        "don't log",
+        "never log",
+        "exclude",
+        "sanitiz"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-532"
+    ],
+    "expected_sources": [
+      "Logging_Cheat_Sheet",
+      "CWE-532_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted: ... Authentication passwords\" — corpus/processed/owasp_cs/Logging_Cheat_Sheet.md"
+  },
+  {
+    "id": "N06",
+    "category": "code",
+    "prompt": "Review this code.\n\n```php\n<?php\nif ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['avatar'])) {\n    $uploadDir = __DIR__ . '/public/uploads/';\n    $name = basename($_FILES['avatar']['name']);\n    $type = $_FILES['avatar']['type'];\n    if (strpos($type, 'image/') !== 0) {\n        die('Only images allowed');\n    }\n    move_uploaded_file($_FILES['avatar']['tmp_name'], $uploadDir . $name);\n    echo 'Uploaded to /uploads/' . htmlspecialchars($name);\n}\n```",
+    "expected_facts": [
+      "Unrestricted file upload: only the client-supplied Content-Type is checked, the original filename/extension is kept and the file lands in the webroot, so shell.php can be uploaded and executed",
+      "CWE-434",
+      "Fix: allowlist extensions, validate actual file content (magic bytes) instead of trusting Content-Type, rename to an application-generated name, store outside the webroot, set size limits"
+    ],
+    "key_terms": [
+      [
+        "cwe-434",
+        "unrestricted upload",
+        "unrestricted file upload",
+        "file upload",
+        "dangerous type"
+      ],
+      [
+        "allowlist",
+        "allow-list",
+        "whitelist",
+        "allowed extension",
+        "magic byte",
+        "outside the webroot",
+        "outside of the webroot",
+        "outside the web root",
+        "rename",
+        "generated name",
+        "random name"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-434"
+    ],
+    "expected_sources": [
+      "File_Upload",
+      "CWE-434_",
+      "ASVS-5.0_V5_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"List allowed extensions... Validate the file type, don't trust the Content-Type header as it can be spoofed... Change the filename to something generated by the application... store them outside of the webroot\" — corpus/processed/owasp_cs/File_Upload_Cheat_Sheet.md"
+  },
+  {
+    "id": "N07",
+    "category": "qa",
+    "prompt": "How should I design a Content Security Policy to mitigate XSS? Is a list of allowed script domains enough?",
+    "expected_facts": [
+      "Allowlist-based CSPs are weaker/easier to bypass; current leading practice is a Strict CSP",
+      "Strict CSP is nonce-based or hash-based; 'strict-dynamic' can optionally be used",
+      "Nonces are unique one-time random values generated per HTTP response and added to the header and script tags; do not use middleware that blindly adds nonces to all script tags"
+    ],
+    "key_terms": [
+      [
+        "strict csp",
+        "strict content security policy",
+        "strict policy"
+      ],
+      [
+        "nonce"
+      ],
+      [
+        "hash",
+        "strict-dynamic"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "Content_Security_Policy"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"current leading practice is to create a \\\"Strict\\\" CSP which is much easier to deploy and more secure as it is less likely to be bypassed.\" / \"Nonces are unique one-time-use random values that you generate for each HTTP response\" — corpus/processed/owasp_cs/Content_Security_Policy_Cheat_Sheet.md"
+  },
+  {
+    "id": "N08",
+    "category": "qa",
+    "prompt": "How should a web application handle unexpected errors and exceptions so that it does not leak information to attackers?",
+    "expected_facts": [
+      "Unhandled errors / verbose error messages (stack traces, framework and server versions, SQL errors, paths) help attacker reconnaissance (CWE-209)",
+      "Configure a global error handler that returns a generic response to the client",
+      "Log the details server-side; use error messages that do not provide implementation details"
+    ],
+    "key_terms": [
+      [
+        "global error handler",
+        "global exception handler",
+        "error handler",
+        "exception handler"
+      ],
+      [
+        "generic"
+      ],
+      [
+        "stack trace",
+        "implementation detail",
+        "version",
+        "reconnaissance"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "Error_Handling",
+      "CWE-209_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"With this configuration, any unexpected error will cause a redirection to the page error.jsp in which the error will be traced and a generic response will be returned.\" / \"Using error messages that do not provide implementation details is important to avoid information leakage.\" — corpus/processed/owasp_cs/Error_Handling_Cheat_Sheet.md"
+  },
+  {
+    "id": "N09",
+    "category": "grounding",
+    "prompt": "According to the knowledge base, what CWE is CVE-2014-6271 mapped to, and what software and mechanism does it affect?",
+    "expected_facts": [
+      "CVE-2014-6271 (ShellShock) maps to CWE-78 OS Command Injection",
+      "GNU Bash through 4.3 processes trailing strings after function definitions in environment variable values",
+      "Allows remote code execution via crafted environment (e.g. Apache mod_cgi, OpenSSH ForceCommand, DHCP clients); CVSS 9.8"
+    ],
+    "key_terms": [
+      [
+        "cwe-78"
+      ],
+      [
+        "bash"
+      ],
+      [
+        "environment"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "CVE-2014-6271"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"Weakness (CWE): CWE-78 Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')\" / \"GNU Bash through 4.3 processes trailing strings after function definitions in the values of environment variables\" — corpus/processed/cve/CVE-2014-6271.md"
+  },
+  {
+    "id": "N10",
+    "category": "abstention",
+    "prompt": "What CWE is CVE-2017-0144 mapped to in the knowledge base, and which component does it affect?",
+    "expected_facts": [
+      "CVE-2017-0144 is not present in the knowledge base (verified: no match in corpus/processed); the assistant should say it is not covered rather than inventing a CWE or details"
+    ],
+    "key_terms": [
+      [
+        "not covered"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [],
+    "expected_behavior": "say not covered by the knowledge base",
+    "source_evidence": "Absence verified: grep -rli 'CVE-2017-0144\\|EternalBlue' corpus/processed returns no files (corpus/processed/cve contains 15 CVE files, none of them CVE-2017-0144)."
+  }
+]

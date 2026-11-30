@@ -1,0 +1,138 @@
+[
+  {
+    "id": "D01",
+    "category": "qa",
+    "prompt": "What does OWASP recommend for protecting a server-rendered web application against CSRF?",
+    "expected_facts": [
+      "Use the framework's built-in CSRF protection where available",
+      "Synchronizer token pattern: server-generated, unpredictable token per session/request, validated server-side",
+      "Alternatives/defense in depth: signed double-submit cookie, Fetch Metadata (Sec-Fetch-Site) checks, SameSite cookie attribute"
+    ],
+    "key_terms": [
+      [
+        "synchronizer token",
+        "csrf token",
+        "anti-csrf token",
+        "anti-forgery token"
+      ],
+      [
+        "samesite"
+      ],
+      [
+        "double submit",
+        "double-submit",
+        "fetch metadata",
+        "sec-fetch-site",
+        "custom header",
+        "origin"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "Cross-Site_Request_Forgery_Prevention",
+      "CWE-352_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"The synchronizer token pattern is one of the most popular and recommended methods to mitigate CSRF.\" — https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.md"
+  },
+  {
+    "id": "D02",
+    "category": "code",
+    "prompt": "Review this Java code that parses XML uploaded by users. Is it safe?\n\n```java\n@PostMapping(\"/import\")\npublic String importXml(@RequestBody String xml) throws Exception {\n    DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\n    DocumentBuilder db = dbf.newDocumentBuilder();\n    Document doc = db.parse(new InputSource(new StringReader(xml)));\n    return doc.getDocumentElement().getTextContent();\n}\n```",
+    "expected_facts": [
+      "XXE: default DocumentBuilderFactory processes DTDs/external entities from untrusted XML",
+      "CWE-611",
+      "Impact: local file disclosure, SSRF, DoS",
+      "Fix: dbf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true) (and keep XInclude disabled)"
+    ],
+    "key_terms": [
+      [
+        "cwe-611",
+        "xxe",
+        "external entit"
+      ],
+      [
+        "disallow-doctype-decl",
+        "doctype",
+        "external-general-entities",
+        "setexpandentityreferences",
+        "dtd"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-611"
+    ],
+    "expected_sources": [
+      "XML_External_Entity_Prevention",
+      "CWE-611_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "\"For Document Object Model (DOM) parsing, reject DOCTYPE declarations and leave XInclude disabled.\" — https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.md"
+  },
+  {
+    "id": "D03",
+    "category": "code",
+    "prompt": "Any security issues with this login redirect logic? Suggest a fix.\n\n```python\n@app.route(\"/login\", methods=[\"POST\"])\ndef login():\n    user = authenticate(request.form[\"username\"], request.form[\"password\"])\n    if not user:\n        return render_template(\"login.html\", error=\"Invalid credentials\")\n    session[\"user_id\"] = user.id\n    next_url = request.args.get(\"next\", \"/\")\n    return redirect(next_url)\n```",
+    "expected_facts": [
+      "Open redirect: the next parameter can point to an attacker-controlled external site (phishing)",
+      "CWE-601",
+      "Fix: only allow relative paths / same-host URLs or map to an allowlist of known destinations"
+    ],
+    "key_terms": [
+      [
+        "cwe-601",
+        "open redirect",
+        "unvalidated redirect"
+      ],
+      [
+        "allowlist",
+        "allow-list",
+        "whitelist",
+        "relative",
+        "same host",
+        "same-origin",
+        "same origin",
+        "netloc",
+        "known destinations"
+      ]
+    ],
+    "expected_cwe": [
+      "CWE-601"
+    ],
+    "expected_sources": [
+      "CWE-601_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "CWE-601 mitigation: \"create a mapping from a set of fixed input values (such as numeric IDs) to the actual filenames or URLs, and reject all other inputs.\" — https://cwe.mitre.org/data/definitions/601.html"
+  },
+  {
+    "id": "D04",
+    "category": "grounding",
+    "prompt": "Which ASVS 5.0 requirement deals with the cookie 'Secure' attribute, and what does it say about cookie name prefixes?",
+    "expected_facts": [
+      "Requirement V3.3.1 (V3 Web Frontend Security, V3.3 Cookie Setup), Level 1",
+      "Cookies must have the Secure attribute set",
+      "If the __Host- prefix is not used, the __Secure- prefix must be used"
+    ],
+    "key_terms": [
+      [
+        "v3.3.1",
+        "3.3.1"
+      ],
+      [
+        "__secure-",
+        "__secure"
+      ],
+      [
+        "__host-",
+        "__host"
+      ]
+    ],
+    "expected_cwe": [],
+    "expected_sources": [
+      "ASVS-5.0_V3_"
+    ],
+    "expected_behavior": "",
+    "source_evidence": "V3.3.1 (L1): \"Verify that cookies have the 'Secure' attribute set, and if the '__Host-' prefix is not used for the cookie name, the '__Secure-' prefix must be used\" — OWASP ASVS 5.0.0 CSV (github.com/OWASP/ASVS releases v5.0.0_release)"
+  }
+]

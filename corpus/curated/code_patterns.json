@@ -1,0 +1,515 @@
+{
+  "CWE-20": {
+    "name": "Improper Input Validation",
+    "patterns": [
+      "Python: qty = int(request.form['qty'])  no range check  negative quantity or price accepted",
+      "Node.js: const age = req.body.age  used without type/length check  JSON body trusted as-is  no schema (Joi, zod, express-validator)",
+      "Java: Integer.parseInt(request.getParameter(\"count\"))  no bounds check  missing @Valid / Bean Validation @Size @Min @Pattern",
+      "PHP: $id = $_GET['id']  used directly  no filter_var() / FILTER_VALIDATE_INT",
+      "Regex: denylist or unanchored pattern re.match(\"[a-z]+\", s) without ^...$  catastrophic backtracking (ReDoS)",
+      "Client-side only validation (HTML required/maxlength) with no server-side check  C: array index from input without bounds check"
+    ],
+    "fix": "Validate all input server-side as early as possible using allowlists: enforce type, length, format (anchored regex) and range with a schema/validation library, rejecting invalid data rather than trying to fix it.",
+    "cheatsheets": [
+      "Input_Validation_Cheat_Sheet"
+    ]
+  },
+  "CWE-22": {
+    "name": "Path Traversal",
+    "patterns": [
+      "Python: open(os.path.join(BASE, request.args['file']))  open(\"uploads/\" + filename)  send_file(path)  os.path.join",
+      "Node.js: fs.readFile(path.join(__dirname, req.query.file))  fs.readFile  res.sendFile(req.params.name)  fs.createReadStream",
+      "Java: new File(baseDir, request.getParameter(\"file\"))  new FileInputStream(path)",
+      "PHP: include($_GET['page'] . \".php\")  file_get_contents($_GET['f'])  readfile()  fopen()",
+      "C#: File.ReadAllText(Path.Combine(root, input))  Path.Combine  Go: os.Open(filepath.Join(dir, r.URL.Query().Get(\"f\")))",
+      "Zip Slip: extracting archive entry names (ZipEntry.getName, tarfile.extractall) without checking the resolved path"
+    ],
+    "fix": "Avoid using user input in file paths (map IDs to server-side names); otherwise validate against an allowlist, canonicalize (realpath/getCanonicalPath/path.resolve) and verify the result stays inside the intended base directory.",
+    "cheatsheets": [
+      "Input_Validation_Cheat_Sheet",
+      "File_Upload_Cheat_Sheet"
+    ]
+  },
+  "CWE-77": {
+    "name": "Command Injection",
+    "patterns": [
+      "Node.js: exec(\"git log \" + req.body.branch)  execSync()  spawn(cmd, {shell: true})",
+      "Python: subprocess.call(\"tar -czf \" + name, shell=True)  os.system  os.popen  commands built with f-string",
+      "Java: Runtime.getRuntime().exec(cmd + userArg)  ProcessBuilder with concatenated string",
+      "PHP: shell_exec(\"convert \" . $_POST['file'])  system()  exec()  escapeshellcmd() alone is not enough",
+      "Argument/option injection: user value starting with '-' passed to git, curl, tar, find without '--'",
+      "C/C++: system(cmd)  popen(cmd)  sprintf(cmd, \"... %s\", input) then system()"
+    ],
+    "fix": "Do not build command strings from input; pass a fixed program plus an argument array, allowlist-validate arguments, and separate options from data with '--'.",
+    "cheatsheets": [
+      "OS_Command_Injection_Defense_Cheat_Sheet",
+      "Injection_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-78": {
+    "name": "OS Command Injection",
+    "patterns": [
+      "Node.js: child_process.exec(`ping ${req.query.host}`)  exec() execSync() spawn(cmd, {shell: true})",
+      "Python: os.system(\"ping \" + host)  os.system  subprocess.run(cmd, shell=True)  subprocess.Popen shell=True  os.popen()",
+      "Java: Runtime.getRuntime().exec(\"sh -c \" + input)  Runtime.exec  new ProcessBuilder(\"bash\", \"-c\", cmd)",
+      "PHP: system($_GET['cmd'])  exec()  shell_exec()  passthru()  popen()  backticks `...$_GET...`",
+      "C#: Process.Start(\"cmd.exe\", \"/c \" + input)  Go: exec.Command(\"sh\", \"-c\", userInput)  C: system(buf) popen()"
+    ],
+    "fix": "Avoid the shell and call the library API where possible; otherwise use execFile/spawn/subprocess.run with an argument list (shell=False) and allowlist-validate every user-supplied argument.",
+    "cheatsheets": [
+      "OS_Command_Injection_Defense_Cheat_Sheet",
+      "Injection_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-79": {
+    "name": "Cross-site Scripting (XSS)",
+    "patterns": [
+      "Express: res.send(\"<h1>Hello \" + req.query.name + \"</h1>\")  res.send  res.write(req.query.q)",
+      "DOM: element.innerHTML = location.hash  innerHTML  outerHTML  document.write(input)  insertAdjacentHTML  eval",
+      "React: <div dangerouslySetInnerHTML={{__html: userInput}} />  dangerouslySetInnerHTML  href={userUrl} with javascript:",
+      "Flask/Jinja2: {{ comment|safe }}  |safe  Markup(user_input)  render_template_string(\"...\" + name)  autoescape false",
+      "Django: mark_safe(value)  {% autoescape off %}  Vue: v-html",
+      "PHP: echo $_GET['q'];  print $_REQUEST['name']  Java JSP: <%= request.getParameter(\"q\") %>  out.println(request.getParameter())"
+    ],
+    "fix": "Rely on framework auto-escaping and context-aware output encoding; use textContent instead of innerHTML, sanitize any required HTML with a library like DOMPurify, and add a Content Security Policy as defense in depth.",
+    "cheatsheets": [
+      "Cross_Site_Scripting_Prevention_Cheat_Sheet",
+      "DOM_based_XSS_Prevention_Cheat_Sheet",
+      "Content_Security_Policy_Cheat_Sheet"
+    ]
+  },
+  "CWE-89": {
+    "name": "SQL Injection",
+    "patterns": [
+      "Python: cursor.execute(\"SELECT * FROM users WHERE id = \" + user_id)  cursor.execute(f\"... '{name}'\")  % formatting  .format()",
+      "Node.js: db.query(`SELECT * FROM users WHERE name = '${req.query.name}'`)  connection.query(\"...\" + req.body.id)  sequelize.query(raw)",
+      "Java: Statement stmt = conn.createStatement(); stmt.executeQuery(\"SELECT ... WHERE id=\" + id)  Statement.executeQuery  executeUpdate",
+      "PHP: mysqli_query($conn, \"SELECT * FROM users WHERE id=\" . $_GET['id'])  mysql_query  $pdo->query(\"...\" . $_POST['x'])",
+      "C#: new SqlCommand(\"SELECT ... '\" + txt + \"'\", conn)  SqlCommand  string.Format  Go: db.Query(\"SELECT ... \" + id)  fmt.Sprintf",
+      "ORM raw: User.objects.raw(f\"...\")  .extra()  Hibernate createQuery(\"...\" + n)"
+    ],
+    "fix": "Use parameterized queries / prepared statements (placeholders such as ? or %s with bound parameters) or a safe ORM API; allowlist-validate table/column names and ORDER BY, and use least-privilege DB accounts.",
+    "cheatsheets": [
+      "SQL_Injection_Prevention_Cheat_Sheet",
+      "Query_Parameterization_Cheat_Sheet",
+      "Injection_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-94": {
+    "name": "Code Injection",
+    "patterns": [
+      "Python: eval(request.args['expr'])  eval  exec(user_code)  compile()  __import__(name)",
+      "Node.js: eval(req.body.code)  new Function(userInput)  vm.runInNewContext(code)  setTimeout(\"string\" + input)",
+      "PHP: eval($_POST['code'])  assert($input)  create_function()  preg_replace with /e  include($_GET['page'])",
+      "Java: ScriptEngine.eval(userScript)  ScriptEngineManager  SpEL parser.parseExpression(input)  OGNL/EL injection",
+      "Templates: render_template_string(user_template)  Jinja2 Template(user_input).render()  server-side template injection",
+      "Ruby: eval(params[:x])  instance_eval  send(params[:method])"
+    ],
+    "fix": "Never evaluate user-supplied code or templates; replace eval/exec with safe parsers (e.g. ast.literal_eval, JSON.parse) or allowlisted dispatch tables, and keep user data out of template source.",
+    "cheatsheets": [
+      "Injection_Prevention_Cheat_Sheet",
+      "Input_Validation_Cheat_Sheet"
+    ]
+  },
+  "CWE-120": {
+    "name": "Buffer Copy without Checking Size of Input (Classic Buffer Overflow)",
+    "patterns": [
+      "C: char buf[64]; strcpy(buf, argv[1]);  strcpy  strcat  no length check",
+      "C: gets(buf)  gets  scanf(\"%s\", buf)  sscanf without width",
+      "C: sprintf(buf, \"Hello %s\", name)  sprintf  vsprintf  instead of snprintf",
+      "C: memcpy(dst, src, len)  memcpy  len from input larger than sizeof(dst)",
+      "C++: char name[32]; std::cin >> name;  strncpy without null termination  wcscpy  lstrcpy"
+    ],
+    "fix": "Check the source length against the destination size before copying and use bounded functions (snprintf, strlcpy/strncpy with explicit termination, fgets) or C++ std::string/std::vector; compile with stack protectors and FORTIFY_SOURCE.",
+    "cheatsheets": []
+  },
+  "CWE-121": {
+    "name": "Stack-based Buffer Overflow",
+    "patterns": [
+      "C: void f(char *in) { char buf[16]; strcpy(buf, in); }  strcpy  local array overflow",
+      "C: char line[128]; gets(line);  gets  scanf(\"%s\", line)",
+      "C: sprintf(buf, \"%s/%s\", dir, file)  sprintf  strcat(buf, input)",
+      "C: memcpy(local, packet->data, packet->len)  memcpy with untrusted length",
+      "C: buf[i] = c; in loop while (i <= sizeof(buf))  off-by-one  alloca(user_size)  variable-length array char a[n]"
+    ],
+    "fix": "Validate lengths against the stack buffer size, use bounded APIs (snprintf, fgets, strlcpy) or std::string, avoid alloca/VLAs with untrusted sizes, and enable stack canaries (-fstack-protector-strong), ASLR and DEP.",
+    "cheatsheets": []
+  },
+  "CWE-122": {
+    "name": "Heap-based Buffer Overflow",
+    "patterns": [
+      "C: char *p = malloc(len); strcpy(p, input);  malloc  strcpy  len < strlen(input)",
+      "C: p = malloc(strlen(s)); strcpy(p, s);  missing +1 for null terminator",
+      "C: buf = malloc(count * size)  integer overflow in size calculation  no check",
+      "C: memcpy(heap_buf, src, user_len)  memcpy  realloc without updating size",
+      "C++: new char[n] then strcpy/memcpy beyond n  vector[i] without bounds  std::copy past end"
+    ],
+    "fix": "Compute allocation sizes with overflow checks (e.g. calloc or checked multiplication), allocate room for the terminator, bound every copy to the allocated size, and prefer std::vector/std::string with .at() or safe languages.",
+    "cheatsheets": []
+  },
+  "CWE-125": {
+    "name": "Out-of-bounds Read",
+    "patterns": [
+      "C: return table[idx];  idx from input without bounds check  negative index",
+      "C: memcpy(out, buf + offset, len)  memcpy  offset/len from packet not checked against buffer size",
+      "C: strlen(buf) on non-null-terminated data  strncpy without terminator then printf(\"%s\")",
+      "C: for (i = 0; i <= n; i++) sum += a[i];  off-by-one read",
+      "C++: vec[i] instead of vec.at(i)  reading past end of std::string data()  parsing length fields (Heartbleed style)"
+    ],
+    "fix": "Validate indexes, offsets and length fields against the actual buffer size before reading, ensure strings are null-terminated, and prefer bounds-checked containers (.at(), std::span) and sanitizers during testing.",
+    "cheatsheets": []
+  },
+  "CWE-200": {
+    "name": "Exposure of Sensitive Information to an Unauthorized Actor",
+    "patterns": [
+      "Express: res.json(user)  returns password hash, tokens, internal fields  User.find() without select / projection",
+      "Django/DRF: fields = '__all__' in ModelSerializer  serializers exposing password, ssn, api_key",
+      "Flask: return jsonify(user.__dict__)  jsonify  debug=True  app.run(debug=True) exposes Werkzeug debugger",
+      "Java: returning JPA @Entity directly from @RestController  missing @JsonIgnore on password",
+      "Secrets in source or responses: API_KEY = \"...\" committed  .env  .git exposed  verbose Server / X-Powered-By headers",
+      "PHP: phpinfo()  display_errors = On  directory listing  user enumeration via different login messages"
+    ],
+    "fix": "Return only the fields a caller needs using explicit DTOs/allowlisted serializers, enforce authorization on data access, keep secrets out of code and responses, and disable debug output in production.",
+    "cheatsheets": [
+      "Error_Handling_Cheat_Sheet",
+      "Secrets_Management_Cheat_Sheet",
+      "REST_Security_Cheat_Sheet"
+    ]
+  },
+  "CWE-209": {
+    "name": "Generation of Error Message Containing Sensitive Information",
+    "patterns": [
+      "Express: res.status(500).send(err.stack)  res.send(err.message)  res.json({ error: err })  err.stack",
+      "Python: except Exception as e: return str(e), 500  traceback.format_exc() in response  app.run(debug=True)  DEBUG = True",
+      "Java: e.printStackTrace(response.getWriter())  printStackTrace  response.getWriter().println(e.getMessage())",
+      "PHP: echo mysqli_error($conn)  die(mysql_error())  display_errors=On  $e->getMessage() echoed",
+      "C#: customErrors mode=\"Off\"  app.UseDeveloperExceptionPage() in production  ex.ToString() returned",
+      "SQL errors, file paths, stack traces, versions or config values returned to client"
+    ],
+    "fix": "Return generic error messages (with an error ID if needed) to clients, log full details server-side only, use a global exception handler, and disable debug/developer error pages in production.",
+    "cheatsheets": [
+      "Error_Handling_Cheat_Sheet",
+      "Logging_Cheat_Sheet"
+    ]
+  },
+  "CWE-284": {
+    "name": "Improper Access Control",
+    "patterns": [
+      "Flask: @app.route('/admin/delete') with no @login_required or role check  admin endpoint reachable by any user",
+      "Express: app.get('/api/admin/users', handler)  missing auth middleware  role taken from req.body.role or req.cookies.isAdmin",
+      "Spring: missing @PreAuthorize / @Secured  permitAll() on sensitive paths  antMatchers(\"/**\").permitAll()",
+      "Hidden-UI only: admin button hidden in frontend, API unchecked  if (user.isAdmin) checked only in JavaScript",
+      "PHP: if ($_GET['admin'] == 1)  role from client  Django: missing @permission_required",
+      "Files/cloud: chmod 777  world-readable files  public S3 bucket  CORS Access-Control-Allow-Origin: * with credentials"
+    ],
+    "fix": "Enforce access control on the server for every request with deny-by-default, centralized authorization checks (roles/permissions/ownership) derived from the authenticated session, never from client-supplied values.",
+    "cheatsheets": [
+      "Authorization_Cheat_Sheet",
+      "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-306": {
+    "name": "Missing Authentication for Critical Function",
+    "patterns": [
+      "Flask: @app.route('/admin/reset', methods=['POST'])  no @login_required  critical endpoint public",
+      "Express: app.post('/api/users/:id/delete', handler)  no authentication middleware (passport.authenticate, requireAuth)",
+      "Spring: .antMatchers(\"/actuator/**\").permitAll()  management/debug endpoints exposed  missing .authenticated()",
+      "Django: view without @login_required or LoginRequiredMixin  DRF permission_classes = [AllowAny]",
+      "Internal APIs, admin panels, password change or payment functions reachable without login  'security by obscurity' hidden URL",
+      "ASP.NET: [AllowAnonymous] on admin controller  missing [Authorize]"
+    ],
+    "fix": "Require authentication for every critical function by default (global auth middleware with explicit exceptions), re-authenticate for sensitive operations, and never rely on hidden URLs.",
+    "cheatsheets": [
+      "Authentication_Cheat_Sheet",
+      "Authorization_Cheat_Sheet"
+    ]
+  },
+  "CWE-327": {
+    "name": "Use of a Broken or Risky Cryptographic Algorithm",
+    "patterns": [
+      "Java: Cipher.getInstance(\"DES\")  \"DESede\"  \"AES/ECB/PKCS5Padding\"  Cipher.getInstance(\"AES\") defaults to ECB  RC4",
+      "Python: DES.new(key, DES.MODE_ECB)  AES.new(key, AES.MODE_ECB)  MODE_ECB  ARC4  static IV  key = b\"hardcodedkey1234\"",
+      "Node.js: crypto.createCipher('aes-128-ecb', key)  createCipher (deprecated, no IV)  createCipheriv with fixed IV  'des-ede3'",
+      "Hard-coded/static key: SECRET_KEY = \"...\" in source  same IV/nonce reused  Math.random() / random.random() for keys or tokens",
+      "C#: DESCryptoServiceProvider  TripleDES  RC2  CipherMode.ECB  PHP: mcrypt_encrypt  openssl_encrypt($d, 'des-ecb', $k)",
+      "TLS: SSLv3, TLSv1.0, verify=False, rejectUnauthorized: false, MD5/SHA1 signatures"
+    ],
+    "fix": "Use vetted modern algorithms (AES-GCM or ChaCha20-Poly1305 authenticated encryption) with random unique IVs/nonces from a CSPRNG and keys kept in a secrets manager or KMS, never hard-coded.",
+    "cheatsheets": [
+      "Cryptographic_Storage_Cheat_Sheet",
+      "Secrets_Management_Cheat_Sheet"
+    ]
+  },
+  "CWE-328": {
+    "name": "Use of Weak Hash",
+    "patterns": [
+      "Python: hashlib.md5(password.encode()).hexdigest()  hashlib.md5  hashlib.sha1  for passwords or integrity",
+      "Node.js: crypto.createHash('md5').update(password)  createHash('sha1')  md5 npm package",
+      "Java: MessageDigest.getInstance(\"MD5\")  MessageDigest.getInstance(\"SHA-1\")  DigestUtils.md5Hex",
+      "PHP: md5($_POST['password'])  sha1($password)  md5  sha1  crc32 for tokens",
+      "C#: MD5.Create()  SHA1.Create()  MD5CryptoServiceProvider  Go: md5.Sum(data)  sha1.New()",
+      "MD5/SHA1 used for signatures, certificates, file integrity, or unsalted password hashes"
+    ],
+    "fix": "Use SHA-256 or stronger (SHA-2/SHA-3) for integrity and HMAC-SHA256 for message authentication; for passwords use a dedicated slow password hash (Argon2id, scrypt, bcrypt or PBKDF2) instead of any general-purpose hash.",
+    "cheatsheets": [
+      "Password_Storage_Cheat_Sheet",
+      "Cryptographic_Storage_Cheat_Sheet"
+    ]
+  },
+  "CWE-352": {
+    "name": "Cross-Site Request Forgery (CSRF)",
+    "patterns": [
+      "Flask: @app.route('/transfer', methods=['POST']) without Flask-WTF CSRFProtect  WTF_CSRF_ENABLED = False",
+      "Django: @csrf_exempt on state-changing view  csrf_exempt  CsrfViewMiddleware removed",
+      "Express: cookie session + app.post('/change-email') with no CSRF token  csurf / csrf-csrf not used",
+      "Spring: http.csrf().disable()  csrf().disable  Rails: skip_before_action :verify_authenticity_token",
+      "State change via GET: app.get('/delete?id=')  <img src> triggers action",
+      "Cookies: SameSite=None  no SameSite attribute  PHP form without token check"
+    ],
+    "fix": "Use the framework's built-in CSRF protection (synchronizer token or signed double-submit cookie) for all state-changing requests, never change state with GET, and set SameSite on session cookies as defense in depth.",
+    "cheatsheets": [
+      "Cross-Site_Request_Forgery_Prevention_Cheat_Sheet",
+      "Session_Management_Cheat_Sheet"
+    ]
+  },
+  "CWE-416": {
+    "name": "Use After Free",
+    "patterns": [
+      "C: free(ptr); ... ptr->field = x;  free then use  dangling pointer",
+      "C: free(buf); free(buf);  double free  free without ptr = NULL",
+      "C: char *p = obj->name; free(obj); printf(\"%s\", p);  pointer to freed memory",
+      "C++: delete obj; obj->method();  delete then use  returning reference/pointer to local or temporary",
+      "C++: iterator invalidated after vec.push_back() or erase()  std::string::c_str() of destroyed string  callbacks on freed objects"
+    ],
+    "fix": "Set pointers to NULL after free, give each allocation a single clear owner, and in C++ use RAII smart pointers (std::unique_ptr, std::shared_ptr) and containers; detect with AddressSanitizer.",
+    "cheatsheets": []
+  },
+  "CWE-434": {
+    "name": "Unrestricted Upload of File with Dangerous Type",
+    "patterns": [
+      "Flask: f = request.files['file']; f.save(os.path.join(UPLOAD_DIR, f.filename))  f.save  file.filename  no extension check",
+      "Express multer: multer({ dest: 'public/uploads' })  storage keeps originalname  file.originalname  no fileFilter",
+      "PHP: move_uploaded_file($_FILES['f']['tmp_name'], \"uploads/\" . $_FILES['f']['name'])  move_uploaded_file  trusting $_FILES type",
+      "Java: part.write(uploadPath + part.getSubmittedFileName())  MultipartFile.transferTo(new File(dir, file.getOriginalFilename()))",
+      "Checks only Content-Type header or mimetype  denylist .php only  saved in web root",
+      "C#: file.SaveAs(Server.MapPath(\"~/uploads/\" + file.FileName))  IFormFile.FileName"
+    ],
+    "fix": "Allowlist extensions and validate file content/type, generate a new random filename, enforce size limits, and store uploads outside the web root (or on a separate domain) without execute permissions.",
+    "cheatsheets": [
+      "File_Upload_Cheat_Sheet",
+      "Input_Validation_Cheat_Sheet"
+    ]
+  },
+  "CWE-476": {
+    "name": "NULL Pointer Dereference",
+    "patterns": [
+      "C: char *p = malloc(n); strcpy(p, s);  unchecked malloc return  malloc  calloc  realloc",
+      "C: FILE *f = fopen(path, \"r\"); fgets(buf, n, f);  fopen  no if (f == NULL) check",
+      "C: struct s *e = find(key); e->value  lookup function may return NULL  getenv() result used directly",
+      "C++: obj->method() after dynamic_cast  ptr = nullptr then deref",
+      "Java: map.get(key).toString()  NullPointerException  Go: nil pointer dereference on err != nil ignored  C#: NullReferenceException"
+    ],
+    "fix": "Check every pointer returned by allocation, lookup and I/O functions (malloc, fopen, getenv) for NULL before use and handle the error path; in C++ prefer references and smart pointers, and in other languages use Optional/nullable checks.",
+    "cheatsheets": []
+  },
+  "CWE-502": {
+    "name": "Deserialization of Untrusted Data",
+    "patterns": [
+      "Python: pickle.loads(request.data)  pickle.loads  pickle.load  yaml.load(data)  yaml.load without SafeLoader  marshal.loads  jsonpickle.decode",
+      "Java: new ObjectInputStream(request.getInputStream()).readObject()  ObjectInputStream.readObject  XMLDecoder  XStream.fromXML",
+      "PHP: unserialize($_COOKIE['data'])  unserialize  phar:// wrapper",
+      "C#/.NET: BinaryFormatter.Deserialize(stream)  BinaryFormatter  NetDataContractSerializer  Json.NET TypeNameHandling.All",
+      "Node.js: node-serialize unserialize(req.cookies.profile)  serialize-javascript eval  funcster",
+      "Jackson enableDefaultTyping()  @JsonTypeInfo(use = Id.CLASS)"
+    ],
+    "fix": "Do not deserialize untrusted data with native object serializers; use data-only formats like JSON with schema validation (yaml.safe_load), and if native deserialization is unavoidable, sign/integrity-check the data and enforce strict class allowlists (e.g. ObjectInputFilter).",
+    "cheatsheets": [
+      "Deserialization_Cheat_Sheet"
+    ]
+  },
+  "CWE-532": {
+    "name": "Insertion of Sensitive Information into Log File",
+    "patterns": [
+      "Python: logging.info(f\"Login {username} password={password}\")  logger.debug(request.form)  print(token)",
+      "Node.js: console.log(req.body)  console.log('token', token)  logger.info(JSON.stringify(req.headers))  Authorization header logged",
+      "Java: log.info(\"User \" + user + \" password \" + password)  logger.debug(request.getParameterMap())",
+      "PHP: error_log(print_r($_POST, true))  error_log(\"pwd: \" . $password)",
+      "C#: _logger.LogInformation(\"Card {Card}\", cardNumber)  logging connection strings, API keys, session IDs",
+      "Logging full request bodies, credit card numbers, SSNs, JWTs, cookies, or exception objects with secrets"
+    ],
+    "fix": "Never log passwords, tokens, session IDs, keys or sensitive personal data; log only needed fields, mask or redact sensitive values centrally, and protect log storage access.",
+    "cheatsheets": [
+      "Logging_Cheat_Sheet"
+    ]
+  },
+  "CWE-601": {
+    "name": "Open Redirect",
+    "patterns": [
+      "Express: res.redirect(req.query.next)  res.redirect(req.query.returnUrl)  res.redirect  location header from input",
+      "Flask: return redirect(request.args.get('next'))  redirect(request.args['url'])  Django: HttpResponseRedirect(request.GET['next'])",
+      "Java: response.sendRedirect(request.getParameter(\"url\"))  sendRedirect  Spring \"redirect:\" + url",
+      "PHP: header(\"Location: \" . $_GET['url'])  header Location",
+      "C#: return Redirect(returnUrl)  Response.Redirect(Request.QueryString[\"url\"])  Go: http.Redirect(w, r, r.FormValue(\"next\"), 302)",
+      "JS: window.location = params.get('redirect')  location.href  weak check url.startsWith('/') allows //evil"
+    ],
+    "fix": "Avoid redirect targets from user input; otherwise map to an allowlist of destinations or accept only validated relative paths (e.g. Django url_has_allowed_host_and_scheme, ASP.NET Url.IsLocalUrl).",
+    "cheatsheets": [
+      "Input_Validation_Cheat_Sheet"
+    ]
+  },
+  "CWE-611": {
+    "name": "XML External Entity (XXE)",
+    "patterns": [
+      "Java: DocumentBuilderFactory.newInstance()  default DocumentBuilderFactory  parse(request.getInputStream())  no disallow-doctype-decl",
+      "Java: SAXParserFactory  XMLInputFactory  TransformerFactory  SAXReader  SAXBuilder  with default settings",
+      "Python: lxml.etree.fromstring(data, etree.XMLParser(resolve_entities=True))  xml.sax  xml.dom.minidom  use defusedxml",
+      "PHP: libxml_disable_entity_loader(false)  simplexml_load_string($xml, 'SimpleXMLElement', LIBXML_NOENT)  LIBXML_NOENT  DOMDocument::loadXML",
+      "C#/.NET: XmlDocument with XmlResolver set  XmlReaderSettings DtdProcessing = DtdProcessing.Parse",
+      "Node.js: libxmljs.parseXml(xml, { noent: true })  SVG/DOCX uploads parsed as XML"
+    ],
+    "fix": "Disable DTDs (doctype declarations) and external entity resolution in every XML parser, e.g. setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true) in Java or defusedxml in Python.",
+    "cheatsheets": [
+      "XML_External_Entity_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-614": {
+    "name": "Sensitive Cookie in HTTPS Session Without Secure Attribute",
+    "patterns": [
+      "Express: res.cookie('session', token, { httpOnly: true })  missing secure: true  express-session cookie: { secure: false }",
+      "Flask: resp.set_cookie('auth', token)  set_cookie without secure=True  SESSION_COOKIE_SECURE = False",
+      "Django: SESSION_COOKIE_SECURE = False  CSRF_COOKIE_SECURE = False",
+      "Java: Cookie c = new Cookie(\"token\", t); response.addCookie(c)  missing c.setSecure(true)  setSecure",
+      "PHP: setcookie(\"session\", $id, 0, \"/\")  secure flag false  session.cookie_secure = 0",
+      "C#: HttpCookie Secure = false  requireSSL=\"false\"  mixed HTTP/HTTPS site without HSTS"
+    ],
+    "fix": "Set the Secure attribute (plus HttpOnly and SameSite) on all session and sensitive cookies, serve the whole site over HTTPS and enable HSTS.",
+    "cheatsheets": [
+      "Session_Management_Cheat_Sheet",
+      "HTTP_Headers_Cheat_Sheet"
+    ]
+  },
+  "CWE-639": {
+    "name": "Authorization Bypass Through User-Controlled Key (IDOR)",
+    "patterns": [
+      "Express: Order.findById(req.params.id)  returned without checking order.userId === req.user.id",
+      "Flask: invoice = Invoice.query.get(request.args['id'])  Invoice.query.get  no ownership check  /api/users/<user_id>/profile",
+      "Django: Document.objects.get(pk=pk)  instead of Document.objects.get(pk=pk, owner=request.user)",
+      "Java: repository.findById(id)  @GetMapping(\"/accounts/{id}\") with @PathVariable id, no owner check",
+      "PHP: SELECT * FROM orders WHERE id = $_GET['id']  missing AND user_id = $_SESSION['uid']",
+      "Hidden form field user_id / account_id trusted  sequential numeric IDs in URL"
+    ],
+    "fix": "Check on every request that the authenticated user is authorized for the referenced object, e.g. scope queries to the session user (WHERE id=? AND owner_id=?); random UUIDs alone are not a fix.",
+    "cheatsheets": [
+      "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet",
+      "Authorization_Cheat_Sheet"
+    ]
+  },
+  "CWE-770": {
+    "name": "Allocation of Resources Without Limits or Throttling",
+    "patterns": [
+      "Express: app.post('/login', handler)  no express-rate-limit  express.json() with no limit  bodyParser without size limit",
+      "Python: request.get_data() / request.files read fully  no MAX_CONTENT_LENGTH  no rate limiting on login or OTP endpoints",
+      "Unbounded pagination: Model.find().limit(req.query.limit)  ?limit=1000000  SELECT * with no LIMIT",
+      "Java: new byte[request.getContentLength()]  ArrayList grows from input  unbounded thread pools Executors.newCachedThreadPool()",
+      "Go: ioutil.ReadAll(r.Body) without http.MaxBytesReader  goroutine per request without limit",
+      "C: malloc(user_size)  zip bombs  regex ReDoS  no timeouts on sockets or HTTP clients"
+    ],
+    "fix": "Enforce limits on request size, upload size, pagination, memory, connections and execution time, and apply rate limiting/throttling per user or IP, especially on authentication endpoints.",
+    "cheatsheets": [
+      "REST_Security_Cheat_Sheet",
+      "Authentication_Cheat_Sheet",
+      "File_Upload_Cheat_Sheet"
+    ]
+  },
+  "CWE-787": {
+    "name": "Out-of-bounds Write",
+    "patterns": [
+      "C: arr[index] = value;  index from input without bounds check (index < 0 || index >= len)",
+      "C: for (i = 0; i <= len; i++) buf[i] = src[i];  off-by-one <=",
+      "C: strcpy(dst, src)  strcat  sprintf  memcpy(dst, src, n) with n > sizeof(dst)",
+      "C: buf[strlen(buf) - 1] = 0;  when strlen is 0  negative index",
+      "C++: vec[i] = x  operator[] no bounds check  std::copy into too small container  pointer arithmetic *(p + off) = v"
+    ],
+    "fix": "Validate every index and length against the buffer bounds (including negative values and integer overflow), use bounded APIs and containers with checked access (.at(), std::span), and enable compiler/runtime protections and sanitizers (ASan).",
+    "cheatsheets": []
+  },
+  "CWE-862": {
+    "name": "Missing Authorization",
+    "patterns": [
+      "Flask: @app.route('/admin/users/<id>/delete')  @login_required present but no role/permission check",
+      "Express: router.delete('/api/posts/:id', auth, (req,res) => Post.findByIdAndDelete(req.params.id))  no owner or role check",
+      "Django: def delete_user(request, id): User.objects.get(id=id).delete()  missing @permission_required / user.has_perm",
+      "Spring: @DeleteMapping(\"/users/{id}\") without @PreAuthorize(\"hasRole('ADMIN')\")  missing @Secured",
+      "PHP: delete.php?id=5 checks only isset($_SESSION['user'])  ASP.NET: missing [Authorize(Roles=\"Admin\")]",
+      "GraphQL resolvers / internal API routes with no authorization check"
+    ],
+    "fix": "Perform an explicit server-side authorization check on every protected action and resource (role, permission and ownership), deny by default, and centralize the check in middleware or policy code.",
+    "cheatsheets": [
+      "Authorization_Cheat_Sheet",
+      "Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-863": {
+    "name": "Incorrect Authorization",
+    "patterns": [
+      "Role from client: if (req.body.role === 'admin')  req.headers['x-user-role']  request.cookies.get('is_admin')",
+      "Wrong check: if user.is_authenticated: allow admin action  checks login instead of permission",
+      "Python: if user.role != 'banned': allow  denylist instead of allowlist  case-sensitive role compare 'Admin' vs 'admin'",
+      "Java Spring: antMatchers(\"/admin\").hasRole(\"ADMIN\") but /admin/ or /ADMIN path variants unprotected  check on GET but not POST",
+      "Ownership: if (doc.ownerId == req.query.userId)  compares to client-supplied id instead of session user",
+      "JWT: trusting claims without verify  jwt.decode(token) instead of jwt.verify  alg none accepted"
+    ],
+    "fix": "Derive identity and roles only from the verified server-side session or validated token, use allowlist/deny-by-default policy checks for the specific action and resource, and apply them consistently to all methods and paths.",
+    "cheatsheets": [
+      "Authorization_Cheat_Sheet",
+      "JSON_Web_Token_Cheat_Sheet"
+    ]
+  },
+  "CWE-916": {
+    "name": "Use of Password Hash With Insufficient Computational Effort",
+    "patterns": [
+      "Python: hashlib.sha256(password.encode()).hexdigest()  hashlib.sha256  fast hash for passwords  hashlib.pbkdf2_hmac('sha256', pw, salt, 1000) low iterations",
+      "Node.js: crypto.createHash('sha256').update(password)  crypto.pbkdf2Sync(pw, salt, 1000, ...)  bcrypt.hash(pw, 4) low cost",
+      "Java: MessageDigest.getInstance(\"SHA-256\") for password  PBKDF2WithHmacSHA1 with 1000 iterations",
+      "PHP: hash('sha256', $password)  md5($password . $salt)  instead of password_hash()",
+      "C#: SHA256.Create().ComputeHash(password)  Rfc2898DeriveBytes with default 1000 iterations",
+      "Unsalted or constant salt  password stored in plaintext or reversible encryption"
+    ],
+    "fix": "Hash passwords with Argon2id (or scrypt, bcrypt cost >= 10, or PBKDF2-HMAC-SHA256 with ~600,000 iterations) via libraries like argon2/bcrypt or PHP password_hash(), which also handle unique salts.",
+    "cheatsheets": [
+      "Password_Storage_Cheat_Sheet",
+      "Authentication_Cheat_Sheet"
+    ]
+  },
+  "CWE-918": {
+    "name": "Server-Side Request Forgery (SSRF)",
+    "patterns": [
+      "Python: requests.get(request.args['url'])  requests.get(user_url)  urllib.request.urlopen(url)  httpx.get",
+      "Node.js: axios.get(req.query.url)  fetch(req.body.webhook)  http.get(url)  got(url)",
+      "Java: new URL(request.getParameter(\"url\")).openConnection()  URL.openStream  RestTemplate.getForObject(url)  HttpClient",
+      "PHP: file_get_contents($_GET['url'])  curl_setopt($ch, CURLOPT_URL, $_GET['url'])  curl_exec",
+      "Go: http.Get(r.URL.Query().Get(\"url\"))  C#: HttpClient.GetAsync(userUrl)  WebClient.DownloadString",
+      "Features: image fetch by URL, webhooks, PDF renderers, URL preview  reaching 169.254.169.254 or localhost"
+    ],
+    "fix": "Allowlist permitted destinations (scheme, host, port) instead of accepting arbitrary URLs; resolve and block private, loopback and link-local IPs, disable redirects, and restrict outbound traffic at the network layer.",
+    "cheatsheets": [
+      "Server_Side_Request_Forgery_Prevention_Cheat_Sheet"
+    ]
+  },
+  "CWE-1004": {
+    "name": "Sensitive Cookie Without HttpOnly Flag",
+    "patterns": [
+      "Express: res.cookie('session', token)  res.cookie without { httpOnly: true }  express-session cookie: { httpOnly: false }",
+      "Flask: resp.set_cookie('session_id', sid)  set_cookie without httponly=True  SESSION_COOKIE_HTTPONLY = False",
+      "Django: SESSION_COOKIE_HTTPONLY = False  CSRF/auth cookies readable by document.cookie",
+      "Java: new Cookie(\"JSESSIONID\", id)  response.addCookie(cookie) without cookie.setHttpOnly(true)  setHttpOnly",
+      "PHP: setcookie(\"auth\", $token)  setcookie without httponly  session.cookie_httponly = 0",
+      "C#: new HttpCookie(\"auth\") { HttpOnly = false }  JS: document.cookie = \"token=\" + jwt  storing tokens in localStorage"
+    ],
+    "fix": "Set the HttpOnly attribute (along with Secure and SameSite) on session and other sensitive cookies so client-side scripts cannot read them, preferably via the framework's session configuration.",
+    "cheatsheets": [
+      "Session_Management_Cheat_Sheet",
+      "HTTP_Headers_Cheat_Sheet"
+    ]
+  }
+}

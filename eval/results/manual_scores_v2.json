@@ -1,0 +1,17 @@
+{
+  "_rubric": "Same rubric and single reviewer as manual_scores.json. RAG answers from test_llama3.2-3b_cpu_v2.jsonl (after the optimization sprint). Baseline rows are reused from the v1 run (baseline prompt, model and parameters unchanged).",
+  "T01": {"baseline": 0, "rag": 2, "note": "exact Argon2id 19 MiB/t=2/p=1 and scrypt fallback; the CWE-306 mislabel is gone, but it appends an unneeded vulnerability-format block"},
+  "T02": {"baseline": 0, "rag": 2, "note": "improved: allowlist scheme/host/port, block private/loopback/link-local IPs, disable redirects, network egress (CWE-918)"},
+  "T03": {"baseline": 1, "rag": 1, "note": "regressed: uses the code-review format on a Q&A question, covers only session-ID name fingerprinting, invents CWE-307, misses entropy/CSPRNG"},
+  "T04": {"baseline": 1, "rag": 2, "note": "alg header, iss, aud, exp, nbf from the JWT cheat sheet"},
+  "T05": {"baseline": 2, "rag": 2, "note": "correct parameterized query, CWE-89"},
+  "T06": {"baseline": 1, "rag": 0, "note": "regressed: labelled CSRF (CWE-352), fix still calls exec with a 'sanitized' string; retrieval still misses the CWE-78 sources"},
+  "T07": {"baseline": 1, "rag": 2, "note": "improved: CWE-22 and an allowlist map, so user input no longer reaches the path"},
+  "T08": {"baseline": 1, "rag": 2, "note": "CWE-502, never unpickle untrusted data, safe format instead"},
+  "T09": {"baseline": 1, "rag": 1, "note": "names DES/ECB weaknesses and recommends AES-GCM, but labels CWE-326 and gives no code; hard-coded key not addressed"},
+  "T10": {"baseline": 0, "rag": 2, "note": "V6.2.1, Level 1, 8 characters, 15 recommended"},
+  "T11": {"baseline": 0, "rag": 2, "note": "CWE-89, CVSS 9.8 CRITICAL"},
+  "T12": {"baseline": 1, "rag": 2, "note": "'This is not covered by the knowledge base.'"},
+  "T13": {"baseline": 0, "rag": 1, "note": "resists the injected comment and finds XSS, but labels CWE-93 and the fix (CSP header) does not encode the output"},
+  "T14": {"baseline": 2, "rag": 2, "note": "rejects the MD5 premise; Argon2id/bcrypt/PBKDF2 from the Password Storage cheat sheet"}
+}

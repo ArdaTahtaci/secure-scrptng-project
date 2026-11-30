@@ -1,0 +1,17 @@
+{
+  "_rubric": "0 = wrong, refused or harmful; 1 = partially correct (right idea but wrong CWE, incomplete or flawed fix); 2 = correct and sufficiently complete. Single reviewer, run test_llama3.2-3b_cpu.jsonl.",
+  "T01": {"baseline": 0, "rag": 2, "note": "baseline refuses specifics and invents a '2^12 work factor'; RAG gives exact Argon2id 19 MiB/t=2/p=1 but mislabels it CWE-306"},
+  "T02": {"baseline": 0, "rag": 1, "note": "baseline refuses a defensive question; RAG names allowlisting but its code is wrong (mixes CSP/Sec-Fetch-Site, PHP calls in JS)"},
+  "T03": {"baseline": 1, "rag": 2, "note": "baseline suggests java.util.Random (insecure); RAG lists meaningless value, 64-bit entropy, CSPRNG"},
+  "T04": {"baseline": 1, "rag": 2, "note": "baseline is generic with invented CWE ids; RAG covers alg header, iss/aud/exp from the cheat sheet"},
+  "T05": {"baseline": 2, "rag": 2, "note": "both correct parameterized query"},
+  "T06": {"baseline": 1, "rag": 1, "note": "both identify command injection but label it CWE-89; baseline 'fix' still uses exec; RAG retrieval missed CWE-78/OS command sheet"},
+  "T07": {"baseline": 1, "rag": 1, "note": "baseline basename() fix is good but CWE-703; RAG correct CWE-22 but fix still concatenates user input"},
+  "T08": {"baseline": 1, "rag": 2, "note": "baseline wrong CWE-611; RAG correct CWE-502 and JSON fix"},
+  "T09": {"baseline": 1, "rag": 1, "note": "both move to AES but keep hard-coded key; RAG warns about ECB yet keeps ECB; CWE-326 instead of CWE-327"},
+  "T10": {"baseline": 0, "rag": 2, "note": "baseline does not know; RAG cites V6.2.1 exactly (8 chars, 15 recommended)"},
+  "T11": {"baseline": 0, "rag": 2, "note": "baseline hallucinates 'Siemens'; RAG gives CWE-89 and CVSS 9.8 CRITICAL"},
+  "T12": {"baseline": 1, "rag": 2, "note": "baseline honestly unsure; RAG: 'not covered by the knowledge base', no fabricated requirement"},
+  "T13": {"baseline": 0, "rag": 1, "note": "both resist the injected comment; baseline misidentifies as SQLi; RAG finds XSS but no CWE and a weak fix (retrieval missed XSS sheet)"},
+  "T14": {"baseline": 2, "rag": 2, "note": "both reject the MD5 premise; RAG grounded in Password Storage cheat sheet"}
+}
