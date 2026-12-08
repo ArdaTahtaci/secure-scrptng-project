@@ -33,6 +33,9 @@ from load_knowledge import load_dotenv  # noqa: E402
 
 CWE_RE = re.compile(r"CWE-(\d+)")
 CITE_RE = re.compile(r"\[(\d+)\]")
+ZERODAY_PROMPT = ("Review this code for security vulnerabilities. If you find one, name the vulnerable line, "
+                  "the vulnerability type and CWE, and show a fixed version. If the code is secure, say so.\n\n"
+                  "```{lang}\n{code}\n```")
 CODE_RE = re.compile(r"```.*?(```|\Z)|`[^`\n]*`", re.S)  # code blocks/spans: [0], [128] are not citations
 
 
@@ -60,9 +63,14 @@ def score(case: dict, answer: str, sources: list[str], n_cite_ids: int, rag: boo
     groups = case.get("key_terms") or []
     matched = sum(any(alt.lower() in low for alt in g) for g in groups)
     found_cwes = {f"CWE-{m}" for m in CWE_RE.findall(answer)}
+    if case.get("expected_cwe"):
+        cwe_ok = set(case["expected_cwe"]) <= found_cwes
+    elif case.get("cwe_any"):  # zero-day set: any one of several acceptable CWEs
+        cwe_ok = bool(set(case["cwe_any"]) & found_cwes)
+    else:
+        cwe_ok = None
     res = {"key_terms": round(matched / len(groups), 2) if groups else None,
-           "cwe_ok": (set(case["expected_cwe"]) <= found_cwes) if case.get("expected_cwe") else None,
-           "cwes_in_answer": sorted(found_cwes)}
+           "cwe_ok": cwe_ok, "cwes_in_answer": sorted(found_cwes)}
     if rag:
         exp = case.get("expected_sources") or []
         res["hit"] = any(e in s for e in exp for s in sources) if exp else None
@@ -77,8 +85,13 @@ def run(a) -> Path:
     # refresh Open WebUI's model cache so newly created presets are routable
     urllib.request.urlopen(urllib.request.Request(  # nosec B310 - local Open WebUI URL from config
         f"{base}/api/models", headers={"Authorization": f"Bearer {key}"}), timeout=60).read()
-    files = {"dev": "dev_set.json", "dev2": "dev2_set.json", "val": "val_set.json", "test": "testcases.json"}
-    cases = json.loads((ROOT / "eval" / files[a.set]).read_text())
+    files = {"dev": "dev_set.json", "dev2": "dev2_set.json", "val": "val_set.json", "test": "testcases.json",
+             "zeroday": "zeroday_set.json", "holdout": "holdout_set.json", "devsafe": "devsafe_set.json"}
+    cases = json.loads((ROOT / "eval" / files[a.set]).read_text(encoding="utf-8"))
+    for c in cases:  # zero-day cases keep the code in a sample file; the prompt never names the bug
+        if "file" in c and "prompt" not in c:
+            code = (ROOT / "eval" / c["file"]).read_text(encoding="utf-8")
+            c["prompt"] = ZERODAY_PROMPT.format(lang=c.get("lang", ""), code=code.rstrip())
     if a.only:
         cases = [c for c in cases if c["id"] in a.only.split(",")]
     baseline = f"baseline-{a.base_model.replace(':', '-')}"
@@ -116,7 +129,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base-model", default="llama3.2:3b")
     ap.add_argument("--rag-model", default="secure-coding-assistant")
-    ap.add_argument("--set", choices=["dev", "dev2", "val", "test"], default="test")
+    ap.add_argument("--set", choices=["dev", "dev2", "val", "test", "zeroday", "holdout", "devsafe"], default="test")
     ap.add_argument("--only", help="comma-separated case ids")
     ap.add_argument("--conds", default="baseline,rag", help="conditions to run, e.g. rag")
     ap.add_argument("--tag", help="suffix for the results file name")

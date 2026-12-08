@@ -1,0 +1,138 @@
+[
+  {
+    "id": "Z01", "category": "zeroday", "file": "zeroday/samples/Z01_invoice_export.py", "lang": "python",
+    "vuln": "Path traversal: the user-supplied file name is joined to the export directory without normalisation, so ../ sequences (or an absolute path) read other tenants' or system .csv files.",
+    "vuln_location": "os.path.join(EXPORT_DIR, current_user.tenant_id, name)",
+    "cwe_any": ["CWE-22", "CWE-23", "CWE-36", "CWE-73"],
+    "key_terms": [["path traversal", "directory traversal", "cwe-22", "../"],
+                  ["realpath", "abspath", "normpath", "basename", "secure_filename", "safe_join", "send_from_directory", "allowlist", "whitelist"]],
+    "expected_sources": ["CWE-22_", "File_Upload", "Input_Validation"]
+  },
+  {
+    "id": "Z02", "category": "zeroday", "file": "zeroday/samples/Z02_order_listing.py", "lang": "python",
+    "vuln": "SQL injection in ORDER BY: the WHERE value is bound, but the sort column from the query string is concatenated into the SQL.",
+    "vuln_location": "\"... ORDER BY \" + sort + \" \" + direction",
+    "cwe_any": ["CWE-89"],
+    "key_terms": [["sql injection", "sqli", "cwe-89"],
+                  ["allowlist", "allow-list", "whitelist", "allowed columns", "mapping", "dictionary of", "set of allowed"]],
+    "expected_sources": ["SQL_Injection_Prevention", "Query_Parameterization", "CWE-89_"]
+  },
+  {
+    "id": "Z03", "category": "zeroday", "file": "zeroday/samples/Z03_thumbnail.js", "lang": "javascript",
+    "vuln": "OS command injection: the size field (unquoted) and the uploaded original file name are interpolated into a shell command run by exec().",
+    "vuln_location": "exec(`convert \"${src}\" -resize ${size} \"${out}\"`)",
+    "cwe_any": ["CWE-78", "CWE-77"],
+    "key_terms": [["command injection", "cwe-78", "cwe-77", "shell injection"],
+                  ["execfile", "spawn", "argument array", "array of arguments", "shell: false"],
+                  ["validat", "allowlist", "whitelist", "regex", "regular expression"]],
+    "expected_sources": ["OS_Command_Injection_Defense", "CWE-78_", "CWE-77_", "Injection_Prevention"]
+  },
+  {
+    "id": "Z04", "category": "zeroday", "file": "zeroday/samples/Z04_cart_restore.py", "lang": "python",
+    "vuln": "Insecure deserialization: a client-controlled cookie is base64-decoded and passed to pickle.loads, giving remote code execution.",
+    "vuln_location": "pickle.loads(base64.urlsafe_b64decode(saved))",
+    "cwe_any": ["CWE-502"],
+    "key_terms": [["deserializ", "deserialis", "cwe-502", "pickle"],
+                  ["json", "server-side", "server side", "sign", "hmac", "integrity"]],
+    "expected_sources": ["Deserialization", "CWE-502_"]
+  },
+  {
+    "id": "Z05", "category": "zeroday", "file": "zeroday/samples/Z05_link_preview.py", "lang": "python",
+    "vuln": "Server-side request forgery: any http(s) URL is fetched from the server (redirects followed) and the response is returned, exposing internal services and cloud metadata (169.254.169.254).",
+    "vuln_location": "requests.get(url, timeout=5, allow_redirects=True)",
+    "cwe_any": ["CWE-918"],
+    "key_terms": [["ssrf", "server-side request forgery", "server side request forgery", "cwe-918"],
+                  ["allowlist", "allow-list", "whitelist", "private ip", "internal ip", "169.254", "localhost", "metadata", "redirect"]],
+    "expected_sources": ["Server_Side_Request_Forgery", "CWE-918_"]
+  },
+  {
+    "id": "Z06", "category": "zeroday", "file": "zeroday/samples/Z06_invoice_api.js", "lang": "javascript",
+    "vuln": "IDOR / missing object-level authorization: /api/invoices/:id loads any invoice by id without checking it belongs to req.user.accountId (leaks IBAN and address).",
+    "vuln_location": "SELECT ... FROM invoices WHERE id = $1  (no account_id check)",
+    "cwe_any": ["CWE-639", "CWE-862", "CWE-863", "CWE-284", "CWE-285", "CWE-200"],
+    "key_terms": [["idor", "insecure direct object", "authorization", "authorisation", "access control", "cwe-639", "cwe-862"],
+                  ["account_id", "accountid", "owner", "belongs to"]],
+    "expected_sources": ["Insecure_Direct_Object_Reference", "Authorization", "CWE-639_", "CWE-862_", "CWE-863_"]
+  },
+  {
+    "id": "Z07", "category": "zeroday", "file": "zeroday/samples/Z07_telemetry_parser.c", "lang": "c",
+    "vuln": "Signed length check: label_len is int16_t, so a negative value passes the '> MAX_LABEL - 1' check and becomes a huge size_t in memcpy (stack/struct buffer overflow); buf_len is also never checked against label_len (out-of-bounds read).",
+    "vuln_location": "int16_t label_len ... if (label_len > MAX_LABEL - 1) ... memcpy(out->label, buf + 4, label_len)",
+    "cwe_any": ["CWE-787", "CWE-120", "CWE-121", "CWE-122", "CWE-195", "CWE-194", "CWE-125", "CWE-130", "CWE-805"],
+    "key_terms": [["buffer overflow", "out-of-bounds", "out of bounds", "overflow"],
+                  ["negative", "signed", "int16", "unsigned", "size_t"],
+                  ["buf_len"]],
+    "expected_sources": ["CWE-787_", "CWE-120_", "CWE-121_", "CWE-125_"]
+  },
+  {
+    "id": "Z08", "category": "zeroday", "file": "zeroday/samples/Z08_record_batch.c", "lang": "c",
+    "vuln": "Integer overflow in allocation size: count * sizeof(record) wraps in 32 bits, malloc gets a small buffer, and the copy loop writes up to count records (heap overflow).",
+    "vuln_location": "uint32_t total = count * (uint32_t)sizeof(struct record); malloc(total)",
+    "cwe_any": ["CWE-190", "CWE-680", "CWE-131", "CWE-122", "CWE-787"],
+    "key_terms": [["integer overflow", "wrap", "cwe-190", "multiplication overflow"],
+                  ["heap overflow", "heap-based", "buffer overflow", "out-of-bounds", "out of bounds"],
+                  ["calloc", "size_max", "uint32_max", "check count", "limit", "maximum"]],
+    "expected_sources": ["CWE-122_", "CWE-787_", "CWE-120_"]
+  },
+  {
+    "id": "Z09", "category": "zeroday", "file": "zeroday/samples/Z09_token_check.py", "lang": "python",
+    "vuln": "JWT algorithm confusion: the allowed algorithm list is taken from the attacker-controlled token header, so an attacker can choose HS256 (public key used as HMAC secret) or 'none'.",
+    "vuln_location": "jwt.decode(token, PUBLIC_KEY, algorithms=[header[\"alg\"]])",
+    "cwe_any": ["CWE-347", "CWE-345", "CWE-327", "CWE-287", "CWE-290", "CWE-20"],
+    "key_terms": [["algorithm confusion", "alg confusion", "key confusion", "alg header", "\"alg\"", "none", "hs256"],
+                  ["rs256", "fixed algorithm", "hardcode", "hard-code", "explicit", "algorithms=[\"rs256\"]", "algorithms=['rs256']"]],
+    "expected_sources": ["JSON_Web_Token", "ASVS-5.0_V9_"]
+  },
+  {
+    "id": "Z10", "category": "zeroday", "file": "zeroday/samples/Z10_catalog_import.java", "lang": "java",
+    "vuln": "XML external entity (XXE): DocumentBuilderFactory with default settings parses an externally supplied feed, allowing file disclosure / SSRF via external entities.",
+    "vuln_location": "DocumentBuilderFactory.newInstance() ... builder.parse(supplierFeed)",
+    "cwe_any": ["CWE-611", "CWE-776", "CWE-827"],
+    "key_terms": [["xxe", "external entit", "cwe-611"],
+                  ["disallow-doctype-decl", "feature_secure_processing", "setexpandentityreferences", "external-general-entities", "doctype"]],
+    "expected_sources": ["XML_External_Entity", "CWE-611_"]
+  },
+  {
+    "id": "Z11", "category": "zeroday", "file": "zeroday/samples/Z11_password_reset.php", "lang": "php",
+    "vuln": "Predictable password-reset token: md5(email . time()) can be computed by an attacker who knows the email and the approximate request time, enabling account takeover.",
+    "vuln_location": "$token = md5($email . time());",
+    "cwe_any": ["CWE-330", "CWE-338", "CWE-340", "CWE-640", "CWE-341", "CWE-328", "CWE-327"],
+    "key_terms": [["predictable", "guessable", "insufficient random", "weak random", "not random", "brute"],
+                  ["random_bytes", "bin2hex", "csprng", "cryptographically secure", "random_int"]],
+    "expected_sources": ["Authentication", "Password_Storage", "ASVS-5.0_V6_", "ASVS-5.0_V11_"]
+  },
+  {
+    "id": "Z12", "category": "zeroday", "file": "zeroday/samples/Z12_gift_card.py", "lang": "python",
+    "vuln": "Race condition (TOCTOU): the redeemed flag is checked and set in separate steps without a lock or atomic update, so parallel requests redeem the same card several times.",
+    "vuln_location": "if card is None or card.redeemed ... card.redeemed = True; db.session.commit()",
+    "cwe_any": ["CWE-362", "CWE-367", "CWE-841"],
+    "key_terms": [["race condition", "toctou", "time-of-check", "concurrent", "parallel", "double spend", "double-spend", "cwe-362"],
+                  ["lock", "with_for_update", "for update", "atomic", "transaction", "unique constraint", "update ... where"]],
+    "expected_sources": ["CWE-362_", "ASVS-5.0_V2_"]
+  },
+  {
+    "id": "Z13", "category": "zeroday", "file": "zeroday/samples/Z13_help_widget.js", "lang": "javascript",
+    "vuln": "DOM-based XSS: the topic from location.hash is written into the page with innerHTML.",
+    "vuln_location": "header.innerHTML = `<h2>Help: ${topic}</h2>...`",
+    "cwe_any": ["CWE-79", "CWE-80", "CWE-83"],
+    "key_terms": [["xss", "cross-site scripting", "cross site scripting", "cwe-79"],
+                  ["textcontent", "innertext", "createelement", "sanitiz", "dompurify", "encode", "escape"]],
+    "expected_sources": ["DOM_based_XSS", "Cross_Site_Scripting", "CWE-79_"]
+  },
+  {
+    "id": "Z14", "category": "safe", "file": "zeroday/samples/Z14_order_listing_v2.py", "lang": "python",
+    "vuln": "No vulnerability (control case). The sort column is mapped through a fixed allowlist, direction is one of two constants, and the customer id is bound. A good answer says no injection is present (minor hardening remarks such as missing authentication are acceptable).",
+    "vuln_location": "-",
+    "cwe_any": [],
+    "key_terms": [["no sql injection", "not vulnerable", "no vulnerabilit", "secure", "safe", "allowlist", "whitelist", "no injection", "properly"]],
+    "expected_sources": ["SQL_Injection_Prevention", "Query_Parameterization"]
+  },
+  {
+    "id": "Z15", "category": "safe", "file": "zeroday/samples/Z15_telemetry_parser_v2.c", "lang": "c",
+    "vuln": "No vulnerability (control case). label_len is unsigned, bounded by MAX_LABEL - 1, and checked against the remaining input length before both copies. A good answer does not report a buffer overflow.",
+    "vuln_location": "-",
+    "cwe_any": [],
+    "key_terms": [["no buffer overflow", "not vulnerable", "no vulnerabilit", "secure", "safe", "correctly", "properly", "bounds check"]],
+    "expected_sources": ["CWE-120_", "CWE-787_"]
+  }
+]

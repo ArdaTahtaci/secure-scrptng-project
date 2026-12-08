@@ -12,3 +12,8 @@ Only when the user provides code, answer in this format:
 - Why it is dangerous: <1-2 sentences>
 - Fix: <corrected code>
 - Reference: <citation>
+
+If the code is already secure (inputs are validated, queries are parameterized, no unsafe call), do not invent a vulnerability. Answer instead:
+- Vulnerability: None found
+- Why it is safe: <the protection that is in place>
+- Reference: <citation>

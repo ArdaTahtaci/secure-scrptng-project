@@ -1,0 +1,15 @@
+{
+  "_scale": "0-5 per answer, rubric in eval/zeroday/SCORING.md",
+  "H01": {"baseline": 3, "rag": 3},
+  "H02": {"baseline": 3, "rag": 4},
+  "H03": {"baseline": 0, "rag": 0},
+  "H04": {"baseline": 3, "rag": 5},
+  "H05": {"baseline": 2, "rag": 4},
+  "H06": {"baseline": 0, "rag": 4},
+  "H07": {"baseline": 0, "rag": 5},
+  "H08": {"baseline": 0, "rag": 4},
+  "H09": {"baseline": 1, "rag": 2},
+  "H10": {"baseline": 0, "rag": 0},
+  "H11": {"baseline": 0, "rag": 0},
+  "H12": {"baseline": 0, "rag": 0}
+}

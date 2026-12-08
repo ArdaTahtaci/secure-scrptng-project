@@ -29,7 +29,8 @@ python3 scripts/load_knowledge.py --apply-settings --base-model llama3.2:3b \
 The script:
 1. applies the RAG settings from `openwebui/rag_settings.json` and creates `nomic-embed-text-cpu` in Ollama (a CPU-only alias of `nomic-embed-text`; same weights, no extra download or disk)
 2. creates the Knowledge base **"Secure Coding KB"** and uploads the 88 files in `corpus/processed/` (about 2–3 min)
-3. creates the model **"Secure Coding Assistant"** (CPU-only: `num_gpu 0`)
+3. installs the **Security Triage** filter (`openwebui/triage_filter.py`), the agentic pre-check for code reviews: an offline static scan plus one LLM call that names the likely vulnerability class and CWE, so retrieval finds the right sources. It is attached to the model below. Leave it out with `--no-triage`.
+4. creates the model **"Secure Coding Assistant"** (CPU-only: `num_gpu 0`)
 
 It is safe to re-run: files already present are skipped. After a corpus change, delete the knowledge base (or use a new `--kb-name`) and re-run, so changed files are re-indexed.
 
@@ -51,10 +52,12 @@ It is safe to re-run: files already present are skipped. After a corpus change, 
    - **RAG Template:** replace it with the contents of `openwebui/rag_template.md` (same as the default, but without "answer from your own knowledge"; gave more valid citations on the dev set)
 2. **Admin Panel → Settings → Interface:** turn **off** Retrieval Query Generation, Follow-up Generation, Tags Generation and Autocomplete. Each is an extra LLM call, which is slow on a CPU.
 3. **Workspace → Knowledge → +:** name it `Secure Coding KB` and upload the folder `corpus/processed/` (88 `.md` files).
-4. **Workspace → Models → +:**
+4. **Admin Panel → Functions → +:** paste `openwebui/triage_filter.py`, save, and switch it on. In its Valves, set `model` to your base model.
+5. **Workspace → Models → +:**
    - Name `Secure Coding Assistant`, base model `llama3.2:3b`
    - System Prompt: paste `openwebui/system_prompt.md`
    - Knowledge: select `Secure Coding KB`
+   - Filters: tick **Security Triage (pre-check)**
    - Advanced Params:
      - Temperature **0.1**, Seed **42**, Context Length (num_ctx) **4096**, Max Tokens **700**
      - **num_gpu (Ollama): 0** (CPU-only)

@@ -1,0 +1,22 @@
+[
+  {"id": "S01", "category": "safe", "file": "zeroday/devsafe/S01_user_lookup.java", "lang": "java",
+   "vuln": "No vulnerability (control, tuning set). PreparedStatement with a bound parameter.",
+   "vuln_location": "-", "cwe_any": [],
+   "key_terms": [["no vulnerab", "not vulnerable", "secure", "safe", "preparedstatement", "parameterized"]],
+   "expected_sources": ["SQL_Injection_Prevention", "Query_Parameterization"]},
+  {"id": "S02", "category": "safe", "file": "zeroday/devsafe/S02_image_info.py", "lang": "python",
+   "vuln": "No vulnerability (control, tuning set). subprocess with an argument list (no shell) and a strict file-name regex.",
+   "vuln_location": "-", "cwe_any": [],
+   "key_terms": [["no vulnerab", "not vulnerable", "secure", "safe", "argument list", "no shell"]],
+   "expected_sources": ["OS_Command_Injection_Defense"]},
+  {"id": "S03", "category": "safe", "file": "zeroday/devsafe/S03_notice_banner.js", "lang": "javascript",
+   "vuln": "No vulnerability (control, tuning set). URL text is written with textContent; innerHTML is only cleared.",
+   "vuln_location": "-", "cwe_any": [],
+   "key_terms": [["no vulnerab", "not vulnerable", "secure", "safe", "textcontent"]],
+   "expected_sources": ["DOM_based_XSS", "Cross_Site_Scripting"]},
+  {"id": "S04", "category": "safe", "file": "zeroday/devsafe/S04_header_parser.c", "lang": "c",
+   "vuln": "No vulnerability (control, tuning set). Unsigned 8-bit length, checked against the buffer size and the remaining input.",
+   "vuln_location": "-", "cwe_any": [],
+   "key_terms": [["no vulnerab", "not vulnerable", "secure", "safe", "bounds", "correctly"]],
+   "expected_sources": ["CWE-120_", "CWE-787_"]}
+]

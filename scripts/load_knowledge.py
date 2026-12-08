@@ -141,7 +141,30 @@ def upsert_model(api: Api, form: dict) -> None:
         print(f"[model] updated '{form['name']}' ({form['id']}) on {form['base_model_id']}")
 
 
-def create_models(api: Api, kb: dict, base_model: str, model_id: str, baseline: bool, gpu: bool) -> None:
+TRIAGE_ID = "security_triage"
+
+
+def install_triage(api: Api, base_model: str, gpu: bool) -> str:
+    """Install/refresh the agentic pre-check filter (openwebui/triage_filter.py) and return its id."""
+    content = (ROOT / "openwebui" / "triage_filter.py").read_text(encoding="utf-8")
+    form = {"id": TRIAGE_ID, "name": "Security Triage (pre-check)", "content": content,
+            "meta": {"description": "Offline static scan + LLM pre-check that steers retrieval for code reviews."}}
+    try:
+        api.request("POST", "/api/v1/functions/create", form)
+        print(f"[triage] installed filter '{TRIAGE_ID}'")
+    except RuntimeError:  # already exists -> update the code in place
+        api.request("POST", f"/api/v1/functions/id/{TRIAGE_ID}/update", form)
+        print(f"[triage] updated filter '{TRIAGE_ID}'")
+    fn = api.request("GET", f"/api/v1/functions/id/{TRIAGE_ID}")
+    if not fn.get("is_active"):
+        api.request("POST", f"/api/v1/functions/id/{TRIAGE_ID}/toggle")
+    api.request("POST", f"/api/v1/functions/id/{TRIAGE_ID}/valves/update",
+                {"enabled": True, "model": base_model, "cpu_only": not gpu, "ollama_url": "", "timeout_s": 300})
+    return TRIAGE_ID
+
+
+def create_models(api: Api, kb: dict, base_model: str, model_id: str, baseline: bool, gpu: bool,
+                  filter_ids: list[str] | None = None) -> None:
     m = SETTINGS["model"]
     # CPU-only by default ("num_gpu": 0 in rag_settings.json); --gpu lets Ollama decide
     params = {k: v for k, v in m["params"].items() if not (gpu and k == "num_gpu")}
@@ -150,7 +173,8 @@ def create_models(api: Api, kb: dict, base_model: str, model_id: str, baseline: 
         "name": m["name"] if model_id == m["id"] else f"{m['name']} ({base_model})",
         "meta": {"description": f"{m['description']} Base model: {base_model}.",
                  "knowledge": [{"id": kb["id"], "name": kb["name"], "type": "collection"}],
-                 "capabilities": {"citations": True}},
+                 "capabilities": {"citations": True},
+                 "filterIds": filter_ids or []},
         "params": dict(params, system=SYSTEM_PROMPT),
     })
     if baseline:  # evaluation only: same model and parameters, no knowledge, no source rules
@@ -173,6 +197,8 @@ def main() -> int:
     ap.add_argument("--kb-name", default=SETTINGS["knowledge_name"], help="knowledge base name")
     ap.add_argument("--model-id", default=SETTINGS["model"]["id"], help="id of the RAG model preset to create")
     ap.add_argument("--with-baseline", action="store_true", help="also create a no-RAG baseline preset (evaluation)")
+    ap.add_argument("--no-triage", action="store_true",
+                    help="do not attach the agentic pre-check filter (openwebui/triage_filter.py) to the model")
     ap.add_argument("--gpu", action="store_true",
                     help="allow GPU acceleration (default: CPU-only, num_gpu=0 for the LLM and the embedding model)")
     a = ap.parse_args()
@@ -188,7 +214,8 @@ def main() -> int:
     kb = get_or_create_knowledge(api, a.kb_name)
     if not a.skip_ingest:
         ingest(api, kb["id"])
-    create_models(api, kb, a.base_model, a.model_id, a.with_baseline, a.gpu)
+    filter_ids = [] if a.no_triage else [install_triage(api, a.base_model, a.gpu)]
+    create_models(api, kb, a.base_model, a.model_id, a.with_baseline, a.gpu, filter_ids)
     print(f"[ok] Select '{SETTINGS['model']['name']}' in the Open WebUI model menu.")
     return 0
 
