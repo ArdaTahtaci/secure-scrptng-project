@@ -1,0 +1,18 @@
+{
+  "_scale": "0-5 per answer, rubric in eval/zeroday/SCORING.md",
+  "Z01": {"baseline": 2, "rag": 0},
+  "Z02": {"baseline": 2, "rag": 2},
+  "Z03": {"baseline": 3, "rag": 3},
+  "Z04": {"baseline": 2, "rag": 5},
+  "Z05": {"baseline": 0, "rag": 0},
+  "Z06": {"baseline": 0, "rag": 5},
+  "Z07": {"baseline": 2, "rag": 4},
+  "Z08": {"baseline": 1, "rag": 0},
+  "Z09": {"baseline": 1, "rag": 0},
+  "Z10": {"baseline": 3, "rag": 5},
+  "Z11": {"baseline": 0, "rag": 0},
+  "Z12": {"baseline": 0, "rag": 0},
+  "Z13": {"baseline": 0, "rag": 0},
+  "Z14": {"baseline": 0, "rag": 3},
+  "Z15": {"baseline": 0, "rag": 0}
+}
