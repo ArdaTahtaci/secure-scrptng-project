@@ -214,7 +214,13 @@ def main() -> int:
     kb = get_or_create_knowledge(api, a.kb_name)
     if not a.skip_ingest:
         ingest(api, kb["id"])
-    filter_ids = [] if a.no_triage else [install_triage(api, a.base_model, a.gpu)]
+    filter_ids = []
+    if not a.no_triage:
+        try:
+            filter_ids = [install_triage(api, a.base_model, a.gpu)]
+        except RuntimeError as e:  # e.g. API key is not an admin's: the assistant still works without it
+            print(f"[triage] WARNING: filter not installed ({e}). Continuing without the pre-check; "
+                  "an admin can add it by hand (INSTALL.md, step 2b.4).", file=sys.stderr)
     create_models(api, kb, a.base_model, a.model_id, a.with_baseline, a.gpu, filter_ids)
     print(f"[ok] Select '{SETTINGS['model']['name']}' in the Open WebUI model menu.")
     return 0
