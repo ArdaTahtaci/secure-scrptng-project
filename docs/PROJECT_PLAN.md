@@ -40,7 +40,7 @@ There is no custom backend, frontend, agent, fine-tuning or separate vector DB.
 | Retrieval | Hybrid (BM25 0.5 + vector), 10 candidates, reranked by `ms-marco-MiniLM-L-6-v2` (~90 MB) to top 4; markdown-header splitter; chunk 1500 chars / overlap 200 | Exact tokens (CWE IDs, API names) need BM25 |
 | Function calling | **`legacy`** on the model preset | Open WebUI 0.13 defaults to native tool calling, where 3B models must call a knowledge tool themselves. Legacy injects retrieved chunks directly. |
 | Retrieval query generation | **Off** (also follow-up/tag/autocomplete generation) | Dev set: better CWE and citation results, plus one fewer LLM call per question on CPU |
-| Corpus enrichment (v2) | Breadcrumb repeated in long sections; primary CWE in focused cheat sheets; curated code patterns per CWE | Better CWE labels and retrieval on code-only dev cases (REPORT §8) |
+| Corpus enrichment (v2) | Breadcrumb repeated in long sections; primary CWE in focused cheat sheets; curated code patterns per CWE | Better CWE labels and retrieval on code-only dev cases (REPORT §5) |
 | RAG template (v2) | Default template without "answer from your own knowledge" (`openwebui/rag_template.md`) | Matches the abstention rule; more valid citations on the dev set |
 | Install | Ollama native; Open WebUI Docker (the instructor's setup) | As required. A native Open WebUI install (`pip`/`uvx`) is possible but was not tested. |
 
@@ -53,7 +53,7 @@ There is no custom backend, frontend, agent, fine-tuning or separate vector DB.
 | OWASP ASVS | 13 code-level chapters | 5.0.0 |
 | CVE Program (bonus) | 15 well-known CVEs | cvelistV5 commit `0d26c77` |
 
-Total: 1.27 M chars. Each section carries a breadcrumb line (`[OWASP Cheat Sheet: X › Section]`), repeated about every 900 characters in long sections, so every chunk keeps its context and citation label. Focused cheat sheets show their primary CWE in the breadcrumb. Each CWE file has a short project-written *Vulnerable Code Patterns* section (`corpus/curated/code_patterns.json`). See REPORT §8 for the optimization sprint that added these.
+Total: 1.27 M chars. Each section carries a breadcrumb line (`[OWASP Cheat Sheet: X › Section]`), repeated about every 900 characters in long sections, so every chunk keeps its context and citation label. Focused cheat sheets show their primary CWE in the breadcrumb. Each CWE file has a short project-written *Vulnerable Code Patterns* section (`corpus/curated/code_patterns.json`). See REPORT §5 for the optimization sprint that added these.
 
 ## 5. Evaluation (simplified)
 

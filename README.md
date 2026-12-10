@@ -9,6 +9,18 @@ A CPU-only assistant that answers secure-coding questions and reviews vulnerable
 | RAG engine / UI | Open WebUI v0.13.5 built-in Knowledge: hybrid BM25 + vector search, MiniLM cross-encoder reranker, top-4 chunks, citations |
 | Knowledge base | 26 OWASP Cheat Sheets · 13 OWASP ASVS 5.0 chapters · 34 MITRE CWE (Top 25 2025 + 9) · 15 CVE records = 88 files, pinned and hashed |
 
+## Team
+
+CENG472 Secure Coding · Group: TODO
+
+| Name | Student ID |
+|---|---|
+| Arda Tahtacı | 23118080753 |
+| Mehmet Akif Türk | 23118080702 |
+| Mehmet Safa Uludoğan | 23118080041 |
+
+**Submission:** final report in [docs/REPORT.md](docs/REPORT.md); RAG package in [RAG.zip](RAG.zip), with its instructions in [RAG.md](RAG.md).
+
 ## Quick start (teammates)
 
 Needs Docker (running, with 6 GB+ RAM), Python 3.10+, about 10 GB free disk and an internet connection.
@@ -43,9 +55,9 @@ corpus/MANIFEST.csv      source URLs, pinned versions, licenses, sha256
 setup.sh                 one-step local install in Docker (teammates)
 scripts/build_corpus.py  download + preprocess (pinned, deterministic, --offline)
 scripts/load_knowledge.py  configure Open WebUI, upload KB, create model preset (stdlib only)
-openwebui/               system prompt, baseline prompt, RAG template, RAG settings
+openwebui/               system prompt, baseline prompt, RAG template, RAG settings, pre-check filter
 corpus/curated/          project-written code patterns per CWE (added to the CWE files)
-eval/                    dev sets (4 + 10), validation (6), test set (14), runner, retrieval probe, summarizer, results/
+eval/                    dev sets (4 + 10), validation (6), test set (14), zero-day sets (15 + 4 + 12), runner, retrieval probe, summarizer, results/
 ```
 
-Licenses: OWASP content is CC BY-SA 4.0. CWE and CVE content is used under the MITRE/CVE terms of use. See [corpus/NOTICE.md](corpus/NOTICE.md).
+**License:** the project's code is MIT ([LICENSE](LICENSE)). The knowledge base keeps its original licenses: OWASP content is CC BY-SA 4.0, and CWE and CVE content is used under the MITRE/CVE terms of use. See [corpus/NOTICE.md](corpus/NOTICE.md).
