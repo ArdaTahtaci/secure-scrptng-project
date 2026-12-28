@@ -55,6 +55,7 @@ corpus/MANIFEST.csv      source URLs, pinned versions, licenses, sha256
 setup.sh                 one-step local install in Docker (teammates)
 scripts/build_corpus.py  download + preprocess (pinned, deterministic, --offline)
 scripts/load_knowledge.py  configure Open WebUI, upload KB, create model preset (stdlib only)
+tests/                   unit tests for the pre-check filter: python -m unittest discover -s tests -v
 openwebui/               system prompt, baseline prompt, RAG template, RAG settings, pre-check filter
 corpus/curated/          project-written code patterns per CWE (added to the CWE files)
 eval/                    dev sets (4 + 10), validation (6), test set (14), zero-day sets (15 + 4 + 12), runner, retrieval probe, summarizer, results/
