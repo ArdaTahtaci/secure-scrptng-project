@@ -75,6 +75,12 @@ Example prompts:
 - `What Argon2id parameters does OWASP recommend for password storage?`
 - `Review this code: cursor.execute(f"SELECT * FROM users WHERE name = '{name}'")`
 - `Which CWE and CVSS score does CVE-2023-34362 (MOVEit) have?`
+ ### Quick usage checklist
+
+- Select Secure Coding Assistant before sending a prompt.
+- Include relevant code and enough surrounding context for reviews.
+- Verify suggested fixes and check numbered citations.
+- Confirm Secure Coding KB is attached if citations are missing.
 
 ## 4. Fresh install (only if no Open WebUI/Ollama exists)
 
